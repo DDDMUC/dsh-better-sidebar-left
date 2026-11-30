@@ -1,6 +1,6 @@
-// dsh-session-rename-dblclick browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
+// dsh-session-inline-rename browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-rename-dblclick/client.js  (v0.3.0, sha256 f6f671eac987be01)
+// Source: ../dsh-better-sidebar-left-src/components/dsh-session-inline-rename/client.js  (v0.3.0, sha256 70e7715ed7fb045f)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
@@ -452,7 +452,7 @@ export default () => {
       }
       // One line of arithmetic in the console: if the pill ever looks wrong again, the
       // numbers are already printed instead of guessed at.
-      console.info('[dsh-session-rename-dblclick] box', {
+      console.info('[dsh-session-inline-rename] box', {
         surface: target.surface,
         left: box.left,
         top: box.top,
@@ -741,7 +741,7 @@ export default () => {
       // a second listener pair would open two editors over the same title.
       if (typeof window !== 'undefined' && window.__DSH_SESSION_RENAME__) return
       if (typeof window !== 'undefined') window.__DSH_SESSION_RENAME__ = true
-      console.info('[dsh-session-rename-dblclick] ready — click the header title to rename')
+      console.info('[dsh-session-inline-rename] ready — click the header title to rename')
       const install = () => {
         document.addEventListener('click', onClick, true)
         document.addEventListener('click', onRowClick, true)

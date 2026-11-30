@@ -6223,8 +6223,8 @@ window.__ModuleLoader__.load({
     return module.exports;
   }
 
-    // ===== vendored dsh-session-rename-dblclick =====
-    const factory_dsh_session_rename_dblclick = () => {
+    // ===== vendored dsh-session-inline-rename =====
+    const factory_dsh_session_inline_rename = () => {
     const ROUTE = '/dsh-session-rename/rename'
     const MAX_TITLE = 200
     const STYLE_ATTR = 'data-dsh-session-rename'
@@ -6670,7 +6670,7 @@ window.__ModuleLoader__.load({
       }
       // One line of arithmetic in the console: if the pill ever looks wrong again, the
       // numbers are already printed instead of guessed at.
-      console.info('[dsh-session-rename-dblclick] box', {
+      console.info('[dsh-session-inline-rename] box', {
         surface: target.surface,
         left: box.left,
         top: box.top,
@@ -6959,7 +6959,7 @@ window.__ModuleLoader__.load({
       // a second listener pair would open two editors over the same title.
       if (typeof window !== 'undefined' && window.__DSH_SESSION_RENAME__) return
       if (typeof window !== 'undefined') window.__DSH_SESSION_RENAME__ = true
-      console.info('[dsh-session-rename-dblclick] ready — click the header title to rename')
+      console.info('[dsh-session-inline-rename] ready — click the header title to rename')
       const install = () => {
         document.addEventListener('click', onClick, true)
         document.addEventListener('click', onRowClick, true)
@@ -10446,7 +10446,7 @@ window.__ModuleLoader__.load({
   }
 
     // --- which factories this plugin mounts ---
-    const VENDORED_TABLE = { "dsh-delete-session": factory_dsh_delete_session, "dsh-session-relocate": factory_dsh_session_relocate, "dsh-session-rename-dblclick": factory_dsh_session_rename_dblclick, "dsh-session-counts": factory_dsh_session_counts, "dsh-declutter": factory_dsh_declutter, "dsh-settings-launcher": factory_dsh_settings_launcher }
+    const VENDORED_TABLE = { "dsh-delete-session": factory_dsh_delete_session, "dsh-session-relocate": factory_dsh_session_relocate, "dsh-session-inline-rename": factory_dsh_session_inline_rename, "dsh-session-counts": factory_dsh_session_counts, "dsh-declutter": factory_dsh_declutter, "dsh-settings-launcher": factory_dsh_settings_launcher }
 
     // --- this plugin's own browser half ---
 
@@ -10473,7 +10473,7 @@ window.__ModuleLoader__.load({
     const VENDORED = [
       'dsh-delete-session',
       'dsh-session-relocate',
-      'dsh-session-rename-dblclick',
+      'dsh-session-inline-rename',
       'dsh-session-counts',
       'dsh-declutter',
       'dsh-settings-launcher',
@@ -10637,19 +10637,19 @@ window.__ModuleLoader__.load({
         }
       },
       {
-        "id": "dsh-session-rename-dblclick",
-        "package": "dsh-session-rename-dblclick",
+        "id": "dsh-session-inline-rename",
+        "package": "dsh-session-inline-rename",
         "suffix": "rename",
         "feature": "rename",
         "kind": "action",
-        "repo": "https://github.com/DDDMUC/dsh-session-rename-dblclick",
+        "repo": "https://github.com/DDDMUC/dsh-session-inline-rename",
         "title": {
-          "zh": "双击改名",
-          "en": "Double-click to rename"
+          "zh": "就地改名",
+          "en": "Rename in place"
         },
         "pitch": {
-          "zh": "双击会话标题就地改名 —— 侧栏行和顶栏面包屑两个位置都能改，Enter 存 / Esc 取消；改的是标题，不碰会话日志。",
-          "en": "Rename a session in place by double-clicking its title - in the sidebar row and in the header breadcrumb alike. Enter saves, Esc cancels, and only the title is touched."
+          "zh": "点顶栏那条会话标题就地改成输入框，Enter 存 / Esc 取消；改的是标题，不碰会话日志。侧边栏那一行留给产品自己的点击。",
+          "en": "Clicking the header session title turns it into a field in place - Enter saves, Esc cancels, and only the title is touched. The sidebar row keeps the product own click."
         }
       },
       {

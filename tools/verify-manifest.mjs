@@ -43,7 +43,7 @@ const read = (file) => readFileSync(join(root, file), 'utf8')
  * Every commit subject in a checkout, newest first, or null when it is not a checkout.
  *
  * The whole history matters, not just HEAD: a component may carry local fixes on
- * top of its upstream baseline (dsh-session-rename-dblclick does - the sidebar row
+ * top of its upstream baseline (dsh-session-inline-rename does - the sidebar row
  * stopped being an <a>, so its double-click never fired). What must still hold is
  * that SOME commit in the history names the upstream commit this package declares;
  * the exact code that ships is checked by the vendored hash, not by git.

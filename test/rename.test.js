@@ -5,13 +5,13 @@ import { pathToFileURL } from 'node:url'
 import { test } from 'node:test'
 
 const root = join(import.meta.dirname, '..')
-const module = await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-session-rename-dblclick.js')).href)
+const module = await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-session-inline-rename.js')).href)
 const plugin = module.default(() => null)
 
 test('the sidebar row is guarded against double-click navigation, not renamed', () => {
   // Removed on request: renaming happens on the header title only. The row keeps its
   // product behaviour (a click opens the session, the product owns renaming there).
-  const source = readFileSync(join(root, 'src', 'vendor', 'dsh-session-rename-dblclick.js'), 'utf8')
+  const source = readFileSync(join(root, 'src', 'vendor', 'dsh-session-inline-rename.js'), 'utf8')
   assert.ok(source.includes('[class*="_crumbCurrent"]'), 'the header title is still resolved')
   assert.ok(source.includes('[data-row-key^="session:"]'), 'the click gate needs the row selector')
   assert.ok(source.includes('_sessionRow'), 'the click gate needs the row class')
@@ -206,7 +206,7 @@ test('opening the editor really builds the pill (the bug this guards)', async ()
   globalThis.document = dom.document
   globalThis.window = dom.window
   try {
-    const factory = (await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-session-rename-dblclick.js')).href)).default
+    const factory = (await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-session-inline-rename.js')).href)).default
     const plugin = factory(() => null)
     const titleEl = dom.document.createElement('span')
     titleEl.textContent = 'Review session studio brief file'

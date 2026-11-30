@@ -56,7 +56,7 @@
     - id: dsh-better-sidebar-left-rename
       name: 'dsh-better-sidebar-left/rename'
       config:
-        plugin: 'dsh-session-rename-dblclick'
+        plugin: 'dsh-session-inline-rename'
 - insert:
     - id: dsh-better-sidebar-left-counts
       name: 'dsh-better-sidebar-left/counts'

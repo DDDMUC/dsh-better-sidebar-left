@@ -36,7 +36,7 @@ const bundles = Array.isArray(next.dsh.profile.bundles) ? next.dsh.profile.bundl
 if (bundles.indexOf(name) === -1) bundles.push(name)
 next.dsh.profile.bundles = bundles
 
-const absorbed = ['dsh-delete-session', 'dsh-session-relocate', 'dsh-session-rename-dblclick', 'dsh-session-counts', 'dsh-declutter', 'dsh-sidebar-declutter']
+const absorbed = ['dsh-delete-session', 'dsh-session-relocate', 'dsh-session-inline-rename', 'dsh-session-counts', 'dsh-declutter', 'dsh-sidebar-declutter']
 const stillOn = bundles.filter((bundle) => absorbed.indexOf(bundle) !== -1)
 
 console.log('profile   ' + profile)

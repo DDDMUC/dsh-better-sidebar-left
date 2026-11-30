@@ -17,7 +17,7 @@ test('this plugin composes exactly the six session components', () => {
   assert.deepEqual(COMPONENT_IDS, [
     'dsh-delete-session',
     'dsh-session-relocate',
-    'dsh-session-rename-dblclick',
+    'dsh-session-inline-rename',
     'dsh-session-counts',
     'dsh-declutter',
     'dsh-settings-launcher',

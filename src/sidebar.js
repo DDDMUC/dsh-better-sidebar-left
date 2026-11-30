@@ -54,7 +54,7 @@ window.__ModuleLoader__.load({
     const VENDORED = [
       'dsh-delete-session',
       'dsh-session-relocate',
-      'dsh-session-rename-dblclick',
+      'dsh-session-inline-rename',
       'dsh-session-counts',
       'dsh-declutter',
       'dsh-settings-launcher',

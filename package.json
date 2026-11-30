@@ -78,10 +78,10 @@
         "commit": "e14a461dbfd1332d41dcc9a34b1ae3d3fb570a2b",
         "version": "0.3.5"
       },
-      "dsh-session-rename-dblclick": {
-        "repo": "https://github.com/DDDMUC/dsh-session-rename-dblclick",
+      "dsh-session-inline-rename": {
+        "repo": "https://github.com/DDDMUC/dsh-session-inline-rename",
         "ref": "main",
-        "commit": "b86a1c4f9bb4b631c75e6d87eda058b8ffce6f8c",
+        "commit": "c43e779dd752a1603732752210ec7240996f8f14",
         "version": "0.3.0"
       },
       "dsh-session-counts": {

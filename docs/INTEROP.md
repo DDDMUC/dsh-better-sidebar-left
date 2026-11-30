@@ -11,7 +11,7 @@
 |---|---|---|---|
 | `dsh-delete-session` | action | DDDMUC/dsh-delete-session | `delete` |
 | `dsh-session-relocate` | action | DDDMUC/dsh-session-relocate | `relocate` |
-| `dsh-session-rename-dblclick` | action | DDDMUC/dsh-session-rename-dblclick | `rename` |
+| `dsh-session-inline-rename` | action | DDDMUC/dsh-session-inline-rename | `rename` |
 | `dsh-session-counts` | decor | DDDMUC/dsh-session-counts | `counts` |
 | `dsh-declutter` | maintenance | DDDMUC/dsh-declutter | `declutter` |
 | `dsh-settings-launcher` | maintenance | DDDMUC/dsh-settings-launcher | `launcher` |
@@ -89,7 +89,7 @@ loopback 校验留在宿主侧。
 |---|---|---|
 | `dsh-delete-session` | `dsds` | `data-dsh-delete-session`、`dsdel-` |
 | `dsh-session-relocate` | `dssr` | `data-dshsm`、`data-dshsm-toast`、`dshsm-` |
-| `dsh-session-rename-dblclick` | `dssn` | `data-dsh-session-rename` |
+| `dsh-session-inline-rename` | `dssn` | `data-dsh-session-rename` |
 | `dsh-session-counts` | `dssc` | `data-dsh-count`、`data-dsh-total`、`data-dsh-session-counts` |
 | `dsh-settings-launcher` | `dsd` | `data-dsd-style`、`data-dsd-cards`、`dsd-` |
 | `dsh-declutter` | `dshdc`（**不改**） | `data-dshdc-*`、`data-dsh-sidebar-declutter` |
@@ -159,7 +159,7 @@ loopback 校验留在宿主侧。
 | `dsh-session-counts` | `CountsModeCard`（计数口径） | ⚠ 需组件导出 |
 | `dsh-declutter` | `SettingsCard`（规则开关 / 侧栏各项） | ⚠ 需组件导出；但它的侧栏面板入口走
   `sidebar.panellist` + `main` 槽位，**不依赖行 id**，所以侧栏整理的面板仍然可达 |
-| `dsh-session-rename-dblclick` | 无 | — |
+| `dsh-session-inline-rename` | 无 | — |
 
 ## 7. 已知外部冲突：`dsh-declutter` ↔ `dsh-sidebar-declutter`
 

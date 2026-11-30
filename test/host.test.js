@@ -21,7 +21,7 @@ import {
 import { COMPONENTS, PLUGIN_ID, rowNameOf } from '../src/components.js'
 
 const counting = COMPONENTS.filter((component) => component.id === 'dsh-session-counts')[0]
-const rename = COMPONENTS.filter((component) => component.id === 'dsh-session-rename-dblclick')[0]
+const rename = COMPONENTS.filter((component) => component.id === 'dsh-session-inline-rename')[0]
 
 /** A profile-shaped directory holding one fake package. */
 function fakeProfile(packages) {

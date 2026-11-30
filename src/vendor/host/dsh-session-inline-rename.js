@@ -1,11 +1,11 @@
-// dsh-session-rename-dblclick host half (dsh-session-rename-dblclick.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
+// dsh-session-inline-rename host half (dsh-session-inline-rename.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-rename-dblclick/index.js  (v0.3.0, sha256 9a1263e486e37b58)
+// Source: ../dsh-better-sidebar-left-src/components/dsh-session-inline-rename/index.js  (v0.3.0, sha256 9113c47d8371ea25)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
 // package installs with no runtime dependency on the component package.
-// dsh-session-rename-dblclick — host half.
+// dsh-session-inline-rename — host half.
 //
 // One loopback-only route serves the browser half:
 //
@@ -18,7 +18,7 @@
 // product defines them. No SDK import: every service resolves through the
 // cordis context at call time, and a profile without the controller degrades to
 // the `sessionTitle` fold instead of failing to load.
-export const name = 'dsh-session-rename-dblclick'
+export const name = 'dsh-session-inline-rename'
 
 const ROUTE_PREFIX = '/dsh-session-rename'
 const MAX_TITLE = 200
