@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## 0.3.3
+
+- **组件改名**：`dsh-session-rename-dblclick` → `dsh-session-inline-rename` 0.3.0。
+  旧名字里的 `dblclick` 已与功能不符 —— 侧边栏那条双击路径早已移除（单击是「打开会话」，
+  那个手势归产品），本组件只改**顶栏标题**，单击即改。
+- **修了两句假话**：README 原先写「侧边栏那一行、顶栏那一条，两处都生效」和
+  「双击仍会打开输入框」，都不成立，已改成「点顶栏标题」。
+- 聚合包内的 vendor 副本、行后缀、INTEROP 表、组件 pitch 全部跟随新名字；
+  旧的 `src/vendor/dsh-session-rename-dblclick.js` 及其宿主半部已删除。
+
 ## 0.1.1
 
 - 重新 vendor `dsh-session-rename-dblclick` 0.1.4（顶栏双击不再被拦截；行上仍然拦截官方弹窗）。
