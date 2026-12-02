@@ -24,7 +24,7 @@
 export const PLUGIN_ID = 'dsh-better-sidebar-left'
 
 /** Keep in sync with package.json and src/sidebar.js. */
-export const PLUGIN_VERSION = '0.3.4'
+export const PLUGIN_VERSION = '0.3.5'
 
 /**
  * The five components, in the order the user meets them in the sidebar.
@@ -232,7 +232,7 @@ export const COMPONENT_ROW_NAMES = COMPONENTS.map(rowNameOf)
  * same id, and never the same order on a slot that orders by it.
  *
  * \`externalClaims\` is the one collision that is NOT inside this package:
- * dsh-declutter 0.2.0 ships the sidebar half of dsh-sidebar-declutter 0.3.4
+ * dsh-declutter 0.2.0 ships the sidebar half of dsh-sidebar-declutter 0.3.5
  * verbatim (98.3% of its lines are byte-identical; the same STORE_KEY, the same
  * data-dsh-sidebar-declutter attribute, the same two slot ids). Both mounted at
  * once is the same code running twice over the same DOM, so this plugin documents

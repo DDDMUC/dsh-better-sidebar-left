@@ -6224,7 +6224,9 @@ window.__ModuleLoader__.load({
   }
 
     // ===== vendored dsh-session-inline-rename =====
-    const factory_dsh_session_inline_rename = () => {
+    const factory_dsh_session_inline_rename = (require) => {
+    const React = require('react')
+    const h = React.createElement
     const ROUTE = '/dsh-session-rename/rename'
     const MAX_TITLE = 200
     const STYLE_ATTR = 'data-dsh-session-rename'
@@ -10609,7 +10611,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.3.4'
+    const PLUGIN_VERSION = '0.3.5'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'

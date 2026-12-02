@@ -6,7 +6,8 @@ import { test } from 'node:test'
 
 const root = join(import.meta.dirname, '..')
 const module = await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-session-inline-rename.js')).href)
-const plugin = module.default(() => null)
+// The factory now asks for react, so this has to answer it like the aggregator does.
+const plugin = module.default((id) => (id === 'react' ? { createElement: () => null, useState: (i) => [i, () => {}], useEffect: () => {} } : null))
 
 test('the sidebar row is guarded against double-click navigation, not renamed', () => {
   // Removed on request: renaming happens on the header title only. The row keeps its
@@ -207,7 +208,7 @@ test('opening the editor really builds the pill (the bug this guards)', async ()
   globalThis.window = dom.window
   try {
     const factory = (await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-session-inline-rename.js')).href)).default
-    const plugin = factory(() => null)
+    const plugin = factory((id) => (id === 'react' ? { createElement: () => null, useState: (i) => [i, () => {}], useEffect: () => {} } : null))
     const titleEl = dom.document.createElement('span')
     titleEl.textContent = 'Review session studio brief file'
     plugin.__openEditor({ sessionId: 'abc', titleEl, surface: 'header' })

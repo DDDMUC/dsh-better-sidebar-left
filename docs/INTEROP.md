@@ -16,7 +16,7 @@
 | `dsh-declutter` | maintenance | DDDMUC/dsh-declutter | `declutter` |
 | `dsh-settings-launcher` | maintenance | DDDMUC/dsh-settings-launcher | `launcher` |
 
-插件列表里只有本包一行（`dsh-better-sidebar-left` 0.3.4）。六个组件的装载行是
+插件列表里只有本包一行（`dsh-better-sidebar-left` 0.3.5）。六个组件的装载行是
 `dsh-better-sidebar-left/<后缀>`，见 §11 的机制 A / B。
 
 ## 1. 铁律
@@ -164,7 +164,7 @@ loopback 校验留在宿主侧。
 
 ## 7. 已知外部冲突：`dsh-declutter` ↔ `dsh-sidebar-declutter`
 
-`dsh-declutter` 0.2.0 把 `dsh-sidebar-declutter` 0.3.4 的侧栏半部**原样搬了进来**：
+`dsh-declutter` 0.2.0 把 `dsh-sidebar-declutter` 0.3.5 的侧栏半部**原样搬了进来**：
 1591 条非空行里 1564 条逐字相同（98.3%），同 `STORE_KEY`、同 `LEGACY_STORE_KEY`、
 同 `MENU_STORE_KEY`、同 `STYLE_ATTR`，也注册同样的两个 slot 身份：
 

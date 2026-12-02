@@ -1,12 +1,14 @@
 // dsh-session-inline-rename browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-inline-rename/client.js  (v0.3.1, sha256 dc19787c836bf008)
+// Source: ../dsh-better-sidebar-left-src/components/dsh-session-inline-rename/client.js  (v0.3.2, sha256 561354ea4ddb21f9)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
 // package the factory is called directly, so only the outer wrapper is replaced.
 // The factory body is the component own code, unchanged.
-export default () => {
+export default (require) => {
+    const React = require('react')
+    const h = React.createElement
     const ROUTE = '/dsh-session-rename/rename'
     const MAX_TITLE = 200
     const STYLE_ATTR = 'data-dsh-session-rename'

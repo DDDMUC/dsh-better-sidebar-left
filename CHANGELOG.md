@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## 0.3.5
+
+- **修 0.3.1 引入的回归**：改名插件的设置卡用了 `React`，但那个组件的 factory 从来没接收过
+  `require`，所以一渲染就抛 `ReferenceError`，整个设置页（含侧栏顶栏那块）出不来。
+  现在 factory 像其它组件一样取 `require('react')`。
+- **加了一条防复发的测试**：`test/cards.test.js` 用聚合包真实的 `require` 把每个组件的
+  设置卡都渲染一遍（summary + page 两种形态）。它确实能抓住这个 bug —— 我把 factory 改回
+  旧签名跑了一次，它是红的。
+
 ## 0.3.4
 
 - **双击改名的等待时间可调**：`dsh-session-inline-rename` 0.3.1 把内置的 120ms 变成设置项
