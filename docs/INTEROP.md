@@ -16,7 +16,7 @@
 | `dsh-declutter` | maintenance | DDDMUC/dsh-declutter | `declutter` |
 | `dsh-settings-launcher` | maintenance | DDDMUC/dsh-settings-launcher | `launcher` |
 
-插件列表里只有本包一行（`dsh-better-sidebar-left` 0.3.3）。六个组件的装载行是
+插件列表里只有本包一行（`dsh-better-sidebar-left` 0.3.4）。六个组件的装载行是
 `dsh-better-sidebar-left/<后缀>`，见 §11 的机制 A / B。
 
 ## 1. 铁律
@@ -70,6 +70,7 @@ loopback 校验留在宿主侧。
 | `dsh-session-relocate` | `plugins.row.config` | `id: session-relocate-children-row-1` | 100 |
 | `dsh-session-relocate` | `plugins.bundle.config` | `id: session-relocate-children-bundle` | 100 |
 | `dsh-session-relocate` | `contextMenu.icon` | `key: session-relocate.move` | — |
+| `dsh-session-inline-rename` | `plugins.row.config` | `key: dsh-session-inline-rename#session-inline-rename` | — |
 | `dsh-session-counts` | `shell.overlay` | `id: session-counts` | 50 |
 | `dsh-session-counts` | `plugins.row.config` | `key: dsh-session-counts#session-counts` | — |
 | `dsh-session-counts` | `plugins.row.config` | `key: @local/dsh-session-counts#session-counts` | — |
@@ -145,7 +146,7 @@ loopback 校验留在宿主侧。
 `dsh-better-sidebar-left-<后缀>`，那个 key 永远不会被匹配 —— 所以这些卡**不会**出现在本包行上。
 
 能恢复的原因是：组件把自己的卡**导出**给本包渲染（渲染的是组件自己的函数，不是复制品，
-所以两边不会漂移）。当前 declutter / delete-session / relocate / settings-launcher 四个导出了，由本包设置页直接渲染；
+所以两边不会漂移）。当前 declutter / delete-session / relocate / settings-launcher / session-inline-rename 五个导出了，由本包设置页直接渲染；
 其余四个的卡只在单独安装时可见。要让某个组件的卡回到本页，组件侧加一行导出，
 再在 `src/sidebar.js` 的 `CONFIG_CARDS` 表里登记即可。
 
@@ -159,11 +160,11 @@ loopback 校验留在宿主侧。
 | `dsh-session-counts` | `CountsModeCard`（计数口径） | ⚠ 需组件导出 |
 | `dsh-declutter` | `SettingsCard`（规则开关 / 侧栏各项） | ⚠ 需组件导出；但它的侧栏面板入口走
   `sidebar.panellist` + `main` 槽位，**不依赖行 id**，所以侧栏整理的面板仍然可达 |
-| `dsh-session-inline-rename` | 无 | — |
+| `dsh-session-inline-rename` | `__settings.DelayCard`（双击改名的等待毫秒数） | ✅ 本包设置页 |
 
 ## 7. 已知外部冲突：`dsh-declutter` ↔ `dsh-sidebar-declutter`
 
-`dsh-declutter` 0.2.0 把 `dsh-sidebar-declutter` 0.3.3 的侧栏半部**原样搬了进来**：
+`dsh-declutter` 0.2.0 把 `dsh-sidebar-declutter` 0.3.4 的侧栏半部**原样搬了进来**：
 1591 条非空行里 1564 条逐字相同（98.3%），同 `STORE_KEY`、同 `LEGACY_STORE_KEY`、
 同 `MENU_STORE_KEY`、同 `STYLE_ATTR`，也注册同样的两个 slot 身份：
 

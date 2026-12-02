@@ -1,6 +1,6 @@
 // dsh-session-inline-rename host half (dsh-session-inline-rename.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-inline-rename/index.js  (v0.3.0, sha256 9113c47d8371ea25)
+// Source: ../dsh-better-sidebar-left-src/components/dsh-session-inline-rename/index.js  (v0.3.1, sha256 9113c47d8371ea25)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this

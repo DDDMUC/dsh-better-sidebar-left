@@ -24,7 +24,7 @@
 export const PLUGIN_ID = 'dsh-better-sidebar-left'
 
 /** Keep in sync with package.json and src/sidebar.js. */
-export const PLUGIN_VERSION = '0.3.3'
+export const PLUGIN_VERSION = '0.3.4'
 
 /**
  * The five components, in the order the user meets them in the sidebar.
@@ -139,7 +139,7 @@ export const COMPONENTS = [
       zh: '点顶栏那条会话标题就地改成输入框，Enter 存 / Esc 取消；改的是标题，不碰会话日志。侧边栏那一行留给产品自己的点击。',
       en: 'Clicking the header session title turns it into a field in place - Enter saves, Esc cancels, and only the title is touched. The sidebar row keeps the product own click.',
     },
-    slots: [],
+    slots: [{ name: 'plugins.row.config', key: 'dsh-session-inline-rename#session-inline-rename' }],
     routes: ['POST /dsh-session-rename/rename'],
     hostInject: [],
     dom: { allocated: 'dssn', prefixes: ['data-dsh-session-rename'] },
@@ -232,7 +232,7 @@ export const COMPONENT_ROW_NAMES = COMPONENTS.map(rowNameOf)
  * same id, and never the same order on a slot that orders by it.
  *
  * \`externalClaims\` is the one collision that is NOT inside this package:
- * dsh-declutter 0.2.0 ships the sidebar half of dsh-sidebar-declutter 0.3.3
+ * dsh-declutter 0.2.0 ships the sidebar half of dsh-sidebar-declutter 0.3.4
  * verbatim (98.3% of its lines are byte-identical; the same STORE_KEY, the same
  * data-dsh-sidebar-declutter attribute, the same two slot ids). Both mounted at
  * once is the same code running twice over the same DOM, so this plugin documents
@@ -262,6 +262,7 @@ export const INTEROP = {
     { component: 'dsh-delete-session', exportPath: '__settings.SettingsCard', tabLabel: { zh: '删除会话', en: 'Delete' }, label: { zh: '删除会话', en: 'Delete a session' } },
     { component: 'dsh-session-relocate', exportPath: '__settings.ChildrenSetting', tabLabel: { zh: '移动会话', en: 'Move' }, label: { zh: '连同子对话', en: 'Include child conversations' } },
     { component: 'dsh-settings-launcher', exportPath: '__settings.SwitchCard', tabLabel: { zh: '设置入口', en: 'Settings entry' }, label: { zh: '设置入口', en: 'Settings entry' } },
+    { component: 'dsh-session-inline-rename', exportPath: '__settings.DelayCard', tabLabel: { zh: '双击改名', en: 'Rename delay' }, label: { zh: '双击改名等待', en: 'Double-click rename hold' } },
   ],
   /** This plugin's own registrations: one row config seat, nothing else. */
   pluginSlots: [{ name: 'plugins.row.config', key: PLUGIN_ID + '#' + PLUGIN_ID }],

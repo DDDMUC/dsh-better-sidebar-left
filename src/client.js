@@ -6792,6 +6792,46 @@ window.__ModuleLoader__.load({
       hideRing()
     }
 
+    /**
+     * How long the first click is held, in milliseconds.
+     *
+     * Clamped rather than trusted: a stored value from a hand-edited store must not
+     * be able to freeze every click (0 is a legitimate OFF, anything above the top of
+     * the useful range would make a double click impossible to finish).
+     */
+    function readHoldMs() {
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage !== null) {
+          const raw = localStorage.getItem(HOLD_KEY)
+          if (raw !== null) {
+            const parsed = Number(raw)
+            if (Number.isFinite(parsed)) {
+              return Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(parsed)))
+            }
+          }
+        }
+      } catch (error) {
+        // A locked-down store must not stop the gate from working.
+      }
+      return HOLD_DEFAULT
+    }
+
+    /** Store a new hold; the next click reads it, so no reload is needed. */
+    function writeHoldMs(value) {
+      const parsed = Number(value)
+      const clamped = Number.isFinite(parsed)
+        ? Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(parsed)))
+        : HOLD_DEFAULT
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage !== null) {
+          localStorage.setItem(HOLD_KEY, String(clamped))
+        }
+      } catch (error) {
+        // Same as above: the in-memory path still applies on the next read.
+      }
+      return clamped
+    }
+
     // --- sidebar row click gate ------------------------------------------------
     //
     // The product navigates on `click` (Rows.tsx: onClick -> onOpen) and only opens its
@@ -6804,7 +6844,13 @@ window.__ModuleLoader__.load({
     // first click of a pair is never replayed. A single click on another row's title
     // therefore navigates after this delay; a slower pair is undone by the dblclick
     // handler below, which opens the previous session again.
-    const HOLD_MS = 120
+    /** Where the hold length is stored; the settings card writes the same key. */
+    const HOLD_KEY = 'dsh-session-inline-rename:hold-ms'
+    /** The value this was tuned at; also the fallback for a bad read. */
+    const HOLD_DEFAULT = 120
+    /** 0 turns the gate off, 600 is the top of the useful range. */
+    const HOLD_MIN = 0
+    const HOLD_MAX = 600
     let heldClick = null
     let replaying = false
     let lastReplay = null
@@ -6935,7 +6981,7 @@ window.__ModuleLoader__.load({
         timer: typeof setTimeout === 'function' ? setTimeout(() => {
           const held = releaseHeldClick()
           if (held !== null) replayClick(held)
-        }, HOLD_MS) : null,
+        }, readHoldMs()) : null,
       }
     }
     function onClick(event) {
@@ -6949,6 +6995,73 @@ window.__ModuleLoader__.load({
       event.preventDefault()
       event.stopPropagation()
       openEditor(target)
+    }
+
+    // --- the settings card ------------------------------------------------------
+
+    const CARD_CSS = [
+      '.dsin-form{display:flex;flex-direction:column;gap:8px}',
+      '.dsin-setting{position:relative;display:flex;align-items:center;gap:16px;padding:12px 0;width:100%}',
+      '.dsin-setting-text{flex:1;min-width:0}',
+      '.dsin-setting-title{font-size:13px;font-weight:600;line-height:20px}',
+      '.dsin-setting-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#111);opacity:0;margin-top:2px}',
+      '.dsin-setting:hover .dsin-setting-desc{opacity:1}',
+      '.dsin-input{flex:none;width:72px;height:28px;box-sizing:border-box;padding:0 8px;border-radius:6px;',
+        'border:1px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));background:transparent;',
+        'color:var(--dsw-alias-label-primary,#111);font:inherit;font-size:13px;text-align:right;',
+        'font-variant-numeric:tabular-nums}',
+      '.dsin-input:focus-visible{outline:2px solid var(--dsw-focus-ring-color,rgba(76,141,255,.45));outline-offset:1px}',
+      '.dsin-unit{flex:none;font-size:12px;color:var(--dsw-alias-label-secondary,#61666d)}',
+    ].join('\n')
+
+    function ensureCardStyle() {
+      if (typeof document === 'undefined') return null
+      const id = 'dsh-session-inline-rename/card.css'
+      const existing = document.querySelector('style[data-plugin-css="' + id + '"]')
+      if (existing !== null) return existing
+      const tag = document.createElement('style')
+      tag.dataset.plugin = 'dsh-session-inline-rename'
+      tag.dataset.pluginCss = id
+      tag.textContent = CARD_CSS
+      document.head.appendChild(tag)
+      return tag
+    }
+
+    /**
+     * The hold length, on the plugin page.
+     *
+     * One number and no save button: the field writes on change, and the gate reads
+     * the stored value on the next click, so the effect is immediate.
+     */
+    function DelayCard(props) {
+      const [value, setValue] = React.useState(readHoldMs)
+      const view = props === null || props === undefined ? undefined : props.view
+      if (view === 'summary') {
+        const current = readHoldMs()
+        return current === 0 ? '点击不延迟' : '点击按住 ' + current + ' ms'
+      }
+      const commit = (next) => {
+        const clamped = writeHoldMs(next)
+        setValue(clamped)
+      }
+      return h('div', { className: 'dsin-form' },
+        h('div', { className: 'dsin-setting' },
+          h('div', { className: 'dsin-setting-text' },
+            h('div', { className: 'dsin-setting-title' }, '双击改名等待'),
+            h('div', { className: 'dsin-setting-desc' },
+              '双击会话行改名时，第一次点击先按住这么久，避免先把会话切走。0 = 不按住，单击立刻生效。')),
+          h('input', {
+            className: 'dsin-input',
+            type: 'number',
+            min: HOLD_MIN,
+            max: HOLD_MAX,
+            step: 10,
+            value: value,
+            'aria-label': '双击改名等待毫秒数',
+            onChange: (event) => commit(event.target.value),
+          }),
+          h('span', { className: 'dsin-unit' }, 'ms'))
+      )
     }
 
     // --- plugin ----------------------------------------------------------------
@@ -6993,9 +7106,44 @@ window.__ModuleLoader__.load({
       if (ctx && typeof ctx.effect === 'function') ctx.effect(install)
       else install()
 
+      // The card's stylesheet, so the form looks right even before the page renders.
+      if (ctx && typeof ctx.effect === 'function') {
+        ctx.effect(() => {
+          const tag = ensureCardStyle()
+          return () => {
+            if (tag !== null && tag.parentNode !== null) tag.parentNode.removeChild(tag)
+          }
+        }, 'dsh-session-inline-rename: card stylesheet')
+
+        // The switch on the plugin page. Inside the aggregator the row id is the
+        // aggregator's, so that registration cannot match there - the aggregator
+        // renders the exported card instead.
+        ctx.effect(() => {
+          try {
+            return ctx.slots.inject('plugins.row.config', () =>
+              ctx.slots.register(
+                { name: 'plugins.row.config', key: 'dsh-session-inline-rename#session-inline-rename' },
+                DelayCard,
+              ))
+          } catch (error) {
+            console.warn('[dsh-session-inline-rename] 无法挂载插件页开关：', error)
+            return undefined
+          }
+        }, 'dsh-session-inline-rename: row config')
+      }
     }
 
-    return { apply, __resolveTarget: resolveTarget, __sessionIdForHeader: sessionIdForHeader, __openEditor: openEditor }
+    return {
+      inject: ['slots'],
+      // Exported so the aggregator renders this card rather than a copy; its own
+      // row registration above only fires when the plugin is installed standalone.
+      __settings: { DelayCard },
+      __ui: { pluginId: 'dsh-session-inline-rename', css: () => CARD_CSS },
+      apply,
+      __resolveTarget: resolveTarget,
+      __sessionIdForHeader: sessionIdForHeader,
+      __openEditor: openEditor,
+    }
   }
 
     // ===== vendored dsh-session-counts =====
@@ -10461,7 +10609,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.3.3'
+    const PLUGIN_VERSION = '0.3.4'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
@@ -10795,6 +10943,11 @@ window.__ModuleLoader__.load({
           "key": "session-relocate.move"
         },
         {
+          "component": "dsh-session-inline-rename",
+          "name": "plugins.row.config",
+          "key": "dsh-session-inline-rename#session-inline-rename"
+        },
+        {
           "component": "dsh-session-counts",
           "name": "shell.overlay",
           "id": "session-counts",
@@ -10880,6 +11033,18 @@ window.__ModuleLoader__.load({
           "label": {
             "zh": "设置入口",
             "en": "Settings entry"
+          }
+        },
+        {
+          "component": "dsh-session-inline-rename",
+          "exportPath": "__settings.DelayCard",
+          "tabLabel": {
+            "zh": "双击改名",
+            "en": "Rename delay"
+          },
+          "label": {
+            "zh": "双击改名等待",
+            "en": "Double-click rename hold"
           }
         }
       ]
