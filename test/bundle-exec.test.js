@@ -98,7 +98,7 @@ test('every gated-off component is the only thing missing', async () => {
     assert.equal(mounted['dsh-declutter'], false)
     assert.equal(mounted['dsh-session-relocate'], false)
     assert.equal(mounted['dsh-delete-session'], true)
-    assert.equal(mounted['dsh-session-inline-rename'], true)
+    assert.equal(mounted['dsh-session-click-delay'], true)
     assert.equal(mounted['dsh-session-counts'], true)
   })
 })

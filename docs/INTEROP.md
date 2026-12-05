@@ -5,19 +5,18 @@
 
 ## 0. 参与方
 
-本包聚合七个独立插件。每一个都有各自的仓库、各自的 `cordis.patch.yml`，单独装也是完整可用的插件。
+本包聚合六个独立插件。每一个都有各自的仓库、各自的 `cordis.patch.yml`，单独装也是完整可用的插件。
 
 | 组件 | 类型 | 仓库 | 装载行后缀 |
 |---|---|---|---|
 | `dsh-delete-session` | action | DDDMUC/dsh-delete-session | `delete` |
 | `dsh-session-relocate` | action | DDDMUC/dsh-session-relocate | `relocate` |
 | `dsh-session-click-delay` | action | DDDMUC/dsh-session-click-delay | `click-delay` |
-| `dsh-session-inline-rename` | action | DDDMUC/dsh-session-inline-rename | `rename` |
 | `dsh-session-counts` | decor | DDDMUC/dsh-session-counts | `counts` |
 | `dsh-declutter` | maintenance | DDDMUC/dsh-declutter | `declutter` |
 | `dsh-settings-launcher` | maintenance | DDDMUC/dsh-settings-launcher | `launcher` |
 
-插件列表里只有本包一行（`dsh-better-sidebar-left` 0.4.0）。七个组件的装载行是
+插件列表里只有本包一行（`dsh-better-sidebar-left` 0.5.0）。六个组件的装载行是
 `dsh-better-sidebar-left/<后缀>`，见 §11 的机制 A / B。
 
 ## 1. 铁律
@@ -92,7 +91,6 @@ loopback 校验留在宿主侧。
 | `dsh-delete-session` | `dsds` | `data-dsh-delete-session`、`dsdel-` |
 | `dsh-session-relocate` | `dssr` | `data-dshsm`、`data-dshsm-toast`、`dshsm-` |
 | `dsh-session-click-delay` | `dscd` | `dsh-session-click-delay`、`dscd-` |
-| `dsh-session-inline-rename` | `dssn` | `data-dsh-session-rename` |
 | `dsh-session-counts` | `dssc` | `data-dsh-count`、`data-dsh-total`、`data-dsh-session-counts` |
 | `dsh-settings-launcher` | `dsd` | `data-dsd-style`、`data-dsd-cards`、`dsd-` |
 | `dsh-declutter` | `dshdc`（**不改**） | `data-dshdc-*`、`data-dsh-sidebar-declutter` |
@@ -148,7 +146,7 @@ loopback 校验留在宿主侧。
 `dsh-better-sidebar-left-<后缀>`，那个 key 永远不会被匹配 —— 所以这些卡**不会**出现在本包行上。
 
 能恢复的原因是：组件把自己的卡**导出**给本包渲染（渲染的是组件自己的函数，不是复制品，
-所以两边不会漂移）。当前 declutter / delete-session / relocate / settings-launcher / session-inline-rename 五个导出了，由本包设置页直接渲染；
+所以两边不会漂移）。当前 declutter / delete-session / relocate / settings-launcher / click-delay 五个导出了，由本包设置页直接渲染；
 其余四个的卡只在单独安装时可见。要让某个组件的卡回到本页，组件侧加一行导出，
 再在 `src/sidebar.js` 的 `CONFIG_CARDS` 表里登记即可。
 

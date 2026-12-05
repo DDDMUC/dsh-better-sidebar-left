@@ -1,6 +1,6 @@
 {
   "name": "dsh-better-sidebar-left",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Session management for DeepSeek Harness in one install: delete a session with a risk-checked confirmation, move one across workspaces (menu and drag), rename one by double-clicking its title, show per-workspace session counts, and declutter both the sidebar and the conversation's collapsed turns. Self-contained: the plugin list shows this one row, and the five components are vendored inside it - installing this plugin installs nothing else.",
   "type": "module",
   "main": "src/index.js",
@@ -10,7 +10,6 @@
     "./delete": "./src/shell.js",
     "./relocate": "./src/shell.js",
     "./click-delay": "./src/shell.js",
-    "./rename": "./src/shell.js",
     "./counts": "./src/shell.js",
     "./declutter": "./src/shell.js",
     "./package.json": "./package.json",
@@ -78,12 +77,6 @@
         "ref": "main",
         "commit": "e14a461dbfd1332d41dcc9a34b1ae3d3fb570a2b",
         "version": "0.3.5"
-      },
-      "dsh-session-inline-rename": {
-        "repo": "https://github.com/DDDMUC/dsh-session-inline-rename",
-        "ref": "main",
-        "commit": "9c5a47a87735cc0a48315949aeb9ac83f31a3458",
-        "version": "0.4.0"
       },
       "dsh-session-counts": {
         "repo": "https://github.com/DDDMUC/dsh-session-counts",

@@ -21,7 +21,7 @@ import {
 import { COMPONENTS, PLUGIN_ID, rowNameOf } from '../src/components.js'
 
 const counting = COMPONENTS.filter((component) => component.id === 'dsh-session-counts')[0]
-const rename = COMPONENTS.filter((component) => component.id === 'dsh-session-inline-rename')[0]
+const delay = COMPONENTS.filter((component) => component.id === 'dsh-session-click-delay')[0]
 
 /** A profile-shaped directory holding one fake package. */
 function fakeProfile(packages) {
@@ -202,7 +202,7 @@ test('the status document reports installed state, version and the own-row count
 })
 
 test('the summary counts the rows that are really live', () => {
-  const status = statusOf(ctxWith([{ name: rowNameOf(counting) }, { name: rowNameOf(rename), fiber: { uid: 2, state: 3 } }]))
+  const status = statusOf(ctxWith([{ name: rowNameOf(counting) }, { name: rowNameOf(delay), fiber: { uid: 2, state: 3 } }]))
   assert.equal(status.summary.mounted, 1)
   assert.deepEqual(status.summary.combination, ['dsh-session-counts'])
   assert.equal(status.summary.total, COMPONENTS.length)
@@ -369,7 +369,7 @@ test('status separates the build in memory from the build on disk', () => {
   // That is exactly how a host ended up serving one component version while the
   // package shipped another, so /status has to report it.
   const dir = fakeProfile({})
-  const ctx = ctxWith([{ name: rowNameOf(counting) }, { name: rowNameOf(rename) }], dir)
+  const ctx = ctxWith([{ name: rowNameOf(counting) }, { name: rowNameOf(delay) }], dir)
   const untouched = statusOf(ctx).components.filter((component) => component.id === counting.id)[0]
   assert.equal(untouched.hostLoaded, false, 'a row that never mounted here is not loaded')
   assert.equal(untouched.hostStale, null, 'unknown is not the same as stale')

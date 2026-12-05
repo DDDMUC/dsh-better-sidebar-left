@@ -24,7 +24,7 @@
 export const PLUGIN_ID = 'dsh-better-sidebar-left'
 
 /** Keep in sync with package.json and src/sidebar.js. */
-export const PLUGIN_VERSION = '0.4.0'
+export const PLUGIN_VERSION = '0.5.0'
 
 /**
  * The five components, in the order the user meets them in the sidebar.
@@ -143,23 +143,6 @@ export const COMPONENTS = [
     routes: [],
     hostInject: [],
     dom: { allocated: 'dscd', prefixes: ['dsh-session-click-delay', 'dscd-'] },
-  },
-  {
-    id: 'dsh-session-inline-rename',
-    package: 'dsh-session-inline-rename',
-    suffix: 'rename',
-    feature: 'rename',
-    kind: 'action',
-    repo: 'https://github.com/DDDMUC/dsh-session-inline-rename',
-    title: { zh: '就地改名', en: 'Rename in place' },
-    pitch: {
-      zh: '点顶栏那条会话标题就地改成输入框，Enter 存 / Esc 取消；改的是标题，不碰会话日志。侧边栏那一行留给产品自己的点击。',
-      en: 'Clicking the header session title turns it into a field in place - Enter saves, Esc cancels, and only the title is touched. The sidebar row keeps the product own click.',
-    },
-    slots: [],
-    routes: ['POST /dsh-session-rename/rename'],
-    hostInject: [],
-    dom: { allocated: 'dssn', prefixes: ['data-dsh-session-rename'] },
   },
   {
     id: 'dsh-session-counts',

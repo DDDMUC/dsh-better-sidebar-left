@@ -1,3 +1,33 @@
+# Changelog
+
+## 0.5.0
+
+**`dsh-session-inline-rename` 从本包移除。** 它只改顶栏标题，跟侧栏无关，改为独立安装。
+
+### 移除
+
+- **rename 组件**（`src/components.js` 的条目、`cordis.patch.yml` 的装载行、`package.json` 的
+  `./rename` 导出与 `vendorSources` 条目、`src/sidebar.js` 的 `VENDORED` 项、
+  `tools/vendor.mjs` 的两条路径）。
+- `src/vendor/dsh-session-inline-rename.js` 与 `src/vendor/host/dsh-session-inline-rename.js`。
+- `test/rename.test.js`（它测的就是那个组件的 vendor 副本，已随组件离开）。
+
+从 **7 个组件回到 6 个**：delete、relocate、click-delay、counts、declutter、launcher。
+bundle 从 7 个 factory 变成 6 个（514 KB → 485 KB）。
+
+### 为什么
+
+- 它只改**顶栏标题**，不在侧栏，放在「左侧栏」聚合包里名不副实；
+- 它有自己的 `POST /dsh-session-rename/rename` 路由，跟别的组件挤在一个包里时，
+  一旦同时装了独立版就会撞路由；
+- 用户需要它的场景和需要侧栏管理的场景是两回事。
+
+### 装法
+
+    dsh plugin --profile web add dsh-session-inline-rename
+
+**不要和 0.4.0 及更早版本同时启用** —— 那些版本里还打着它。
+
 # CHANGELOG
 
 ## 0.3.5
