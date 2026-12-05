@@ -53,6 +53,11 @@
       config:
         plugin: 'dsh-session-relocate'
 - insert:
+    - id: dsh-better-sidebar-left-click-delay
+      name: 'dsh-better-sidebar-left/click-delay'
+      config:
+        plugin: 'dsh-session-click-delay'
+- insert:
     - id: dsh-better-sidebar-left-rename
       name: 'dsh-better-sidebar-left/rename'
       config:

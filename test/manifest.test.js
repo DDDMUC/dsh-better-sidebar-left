@@ -13,10 +13,11 @@ test('this plugin names itself and keeps one version', () => {
   assert.match(PLUGIN_VERSION, /^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$/)
 })
 
-test('this plugin composes exactly the six session components', () => {
+test('this plugin composes exactly the seven session components', () => {
   assert.deepEqual(COMPONENT_IDS, [
     'dsh-delete-session',
     'dsh-session-relocate',
+    'dsh-session-click-delay',
     'dsh-session-inline-rename',
     'dsh-session-counts',
     'dsh-declutter',

@@ -1,4 +1,4 @@
-// Regenerate src/vendor/ from the five component checkouts.
+// Regenerate src/vendor/ from the six component checkouts.
 //
 // The package is self-contained on BOTH sides: the plugin list shows ONE row and
 // installing it installs nothing else, which is only possible because the
@@ -57,6 +57,7 @@ const workspace = workspaceFlag === -1 ? DEFAULT_WORKSPACE : process.argv[worksp
 const CLIENT_PATH = {
   'dsh-delete-session': 'src/client.js',
   'dsh-session-relocate': 'lib/client.js',
+  'dsh-session-click-delay': 'client.js',
   'dsh-session-inline-rename': 'client.js',
   'dsh-session-counts': 'client.js',
   'dsh-settings-launcher': 'src/client.js',
@@ -65,6 +66,7 @@ const CLIENT_PATH = {
 const HOST_PATH = {
   'dsh-delete-session': 'src/index.js',
   'dsh-session-relocate': 'src/plugin.js',
+  'dsh-session-click-delay': 'index.js',
   'dsh-session-inline-rename': 'index.js',
   'dsh-session-counts': 'index.js',
   'dsh-declutter': 'src/index.js',

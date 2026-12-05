@@ -6223,6 +6223,334 @@ window.__ModuleLoader__.load({
     return module.exports;
   }
 
+    // ===== vendored dsh-session-click-delay =====
+    const factory_dsh_session_click_delay = (require) => {
+    const React = require('react')
+    const h = React.createElement
+
+    const NS = 'dsh-session-click-delay'
+    /** Where the hold length lives. Shared with the settings card. */
+    const HOLD_KEY = 'dsh-session-click-delay:hold-ms'
+    /** Tuned default, and the fallback for an unreadable store. */
+    const HOLD_DEFAULT = 120
+    /** 0 turns the gate off; 600 is the top of the useful range. */
+    const HOLD_MIN = 0
+    const HOLD_MAX = 600
+    /** A replay this recent still counts as the first half of a slow double click. */
+    const SLOW_PAIR_MS = 900
+
+    let heldClick = null
+    let replaying = false
+    let lastReplay = null
+
+    // --- elements --------------------------------------------------------------
+
+    function elementOf(node) {
+      if (node === null || node === undefined) return null
+      if (node.nodeType === 1) return node
+      return node.parentElement === undefined ? null : node.parentElement
+    }
+
+    function rowOfNode(node) {
+      const el = elementOf(node)
+      if (!el || typeof el.closest !== 'function') return null
+      return el.closest('[class*="_sessionRow"], [data-row-key^="session:"]')
+    }
+
+    /** The click has to land on the row's title, not on its buttons. */
+    function titleOfRow(node, row) {
+      const el = elementOf(node)
+      if (!el || typeof el.closest !== 'function') return null
+      const titleEl = el.closest('[class*="_title"]')
+      if (titleEl === null || titleEl === undefined) return null
+      if (typeof row.contains !== 'function' || !row.contains(titleEl)) return null
+      return titleEl
+    }
+
+    function isRowSelected(row) {
+      const name = row && typeof row.className === 'string' ? row.className : ''
+      return /(^|\s)[A-Za-z0-9_-]*_selected(\s|$)/.test(name)
+    }
+
+    // --- the hold --------------------------------------------------------------
+
+    /**
+     * How long the first click is held, in milliseconds.
+     *
+     * Clamped rather than trusted: a hand-edited store must not be able to freeze
+     * every click. 0 is a legitimate OFF, and anything past the top of the useful
+     * range would make a double click impossible to finish.
+     */
+    function readHoldMs() {
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage !== null) {
+          const raw = localStorage.getItem(HOLD_KEY)
+          if (raw !== null) {
+            const parsed = Number(raw)
+            if (Number.isFinite(parsed)) {
+              return Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(parsed)))
+            }
+          }
+        }
+      } catch (error) {
+        // A locked-down store must not stop the gate from working.
+      }
+      return HOLD_DEFAULT
+    }
+
+    /** Store a new hold. The next click reads it, so no reload is needed. */
+    function writeHoldMs(value) {
+      const parsed = Number(value)
+      const clamped = Number.isFinite(parsed)
+        ? Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(parsed)))
+        : HOLD_DEFAULT
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage !== null) {
+          localStorage.setItem(HOLD_KEY, String(clamped))
+        }
+      } catch (error) {
+        // Same as above: the in-memory path still applies on the next read.
+      }
+      return clamped
+    }
+
+    function releaseHeldClick() {
+      if (heldClick === null) return null
+      const held = heldClick
+      heldClick = null
+      if (held.timer !== null && typeof clearTimeout === 'function') clearTimeout(held.timer)
+      return held
+    }
+
+    function replayClick(held) {
+      const row = held.row
+      if (!row || row.isConnected === false) return
+      let event = null
+      try {
+        const view = typeof window === 'undefined' ? null : window
+        event = new MouseEvent('click', { bubbles: true, cancelable: true, view, detail: 1, clientX: held.x, clientY: held.y })
+      } catch (error) {
+        event = null
+      }
+      if (event === null || typeof row.dispatchEvent !== 'function') return
+      // Remember what this replay is about to replace: if the user turns out to be
+      // double clicking (slowly), the dblclick handler puts the previous session back
+      // so the rename never leaves them somewhere else.
+      let previousRow = null
+      try {
+        previousRow = document.querySelector('[class*="_selected"][data-row-key^="session:"]')
+      } catch (error) {
+        previousRow = null
+      }
+      lastReplay = {
+        row,
+        previous: previousRow !== null && previousRow !== row ? previousRow : null,
+        at: Date.now(),
+      }
+      replaying = true
+      try {
+        row.dispatchEvent(event)
+      } finally {
+        replaying = false
+      }
+    }
+
+    // --- the gate --------------------------------------------------------------
+
+    /**
+     * Undo a replay that turned out to be the first half of a double click.
+     *
+     * Fast double clicks are handled by the hold. A slower one (say 350ms apart) lets
+     * the replay navigate first and only then fires the product dblclick, so the
+     * rename would leave the user on the wrong session. Here the previous session is
+     * opened again and the product dialog keeps opening on the row that was double
+     * clicked.
+     */
+    function onRowDoubleClick(event) {
+      if (lastReplay === null) return
+      if (event.button !== 0) return
+      const row = rowOfNode(event.target)
+      if (row === null || row !== lastReplay.row) return
+      if (titleOfRow(event.target, row) === null) return
+      const replay = lastReplay
+      lastReplay = null
+      if (Date.now() - replay.at > SLOW_PAIR_MS) return
+      const previous = replay.previous
+      if (previous === null || previous === undefined || previous.isConnected === false) return
+      let event2 = null
+      try {
+        const view = typeof window === 'undefined' ? null : window
+        event2 = new MouseEvent('click', { bubbles: true, cancelable: true, view, detail: 1 })
+      } catch (error) {
+        event2 = null
+      }
+      if (event2 === null || typeof previous.dispatchEvent !== 'function') return
+      replaying = true
+      try {
+        previous.dispatchEvent(event2)
+      } finally {
+        replaying = false
+      }
+    }
+
+    function onRowClick(event) {
+      if (replaying) return
+      if (event.button !== 0) return
+      // Keyboard-activated clicks have no detail; leave them to the product.
+      if (event.detail === 0) return
+      const row = rowOfNode(event.target)
+      if (row === null) return
+      if (titleOfRow(event.target, row) === null) return
+      // Only the row you are NOT on: the open session needs no navigation, and holding
+      // its click would make the row feel dead.
+      if (isRowSelected(row)) return
+      if (event.detail >= 2) {
+        if (heldClick !== null && heldClick.row === row) {
+          releaseHeldClick()
+          event.preventDefault()
+          event.stopPropagation()
+          return
+        }
+        // The first half of this pair was already replayed (the hold ran out); swallow
+        // the second click as well and let the dblclick handler roll the navigation back.
+        if (lastReplay !== null && lastReplay.row === row && Date.now() - lastReplay.at < SLOW_PAIR_MS) {
+          event.preventDefault()
+          event.stopPropagation()
+        }
+        return
+      }
+      const previous = releaseHeldClick()
+      if (previous !== null) replayClick(previous)
+      event.preventDefault()
+      event.stopPropagation()
+      heldClick = {
+        row,
+        x: event.clientX,
+        y: event.clientY,
+        at: Date.now(),
+        timer: typeof setTimeout === 'function' ? setTimeout(() => {
+          const held = releaseHeldClick()
+          if (held !== null) replayClick(held)
+        }, readHoldMs()) : null,
+      }
+    }
+
+    // --- the settings card -----------------------------------------------------
+
+    const CARD_CSS = [
+      '.dscd-form{display:flex;flex-direction:column;gap:8px}',
+      '.dscd-setting{position:relative;display:flex;align-items:center;gap:16px;padding:12px 0;width:100%}',
+      '.dscd-setting-text{flex:1;min-width:0}',
+      '.dscd-setting-title{font-size:13px;font-weight:600;line-height:20px}',
+      '.dscd-setting-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#111);opacity:0;margin-top:2px}',
+      '.dscd-setting:hover .dscd-setting-desc{opacity:1}',
+      '.dscd-input{flex:none;width:72px;height:28px;box-sizing:border-box;padding:0 8px;border-radius:6px;',
+      'border:1px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));background:transparent;',
+      'color:var(--dsw-alias-label-primary,#111);font:inherit;font-size:13px;text-align:right;',
+      'font-variant-numeric:tabular-nums}',
+      '.dscd-input:focus-visible{outline:2px solid var(--dsw-focus-ring-color,rgba(76,141,255,.45));outline-offset:1px}',
+      '.dscd-unit{flex:none;font-size:12px;color:var(--dsw-alias-label-secondary,#61666d)}',
+    ].join('\n')
+
+    function ensureCardStyle() {
+      if (typeof document === 'undefined') return null
+      const id = 'dsh-session-click-delay/card.css'
+      const existing = document.querySelector('style[data-plugin-css="' + id + '"]')
+      if (existing !== null) return existing
+      const tag = document.createElement('style')
+      tag.dataset.plugin = NS
+      tag.dataset.pluginCss = id
+      tag.textContent = CARD_CSS
+      document.head.appendChild(tag)
+      return tag
+    }
+
+    /** One numeric row: the copy on the left, the field on the right. */
+    function DelayCard() {
+      const [holdMs, setHoldMs] = React.useState(readHoldMs)
+      return h('div', { className: 'dscd-form' },
+        h('div', { className: 'dscd-setting' },
+          h('div', { className: 'dscd-setting-text' },
+            h('div', { className: 'dscd-setting-title' }, '单击延迟'),
+            h('div', { className: 'dscd-setting-desc' }, '侧栏会话行的第一次点击先驻留这么久，让双击有机会触发 DSH 自己的改名；0 关闭。')),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '8px', flex: 'none' } },
+            h('input', {
+              type: 'number',
+              className: 'dscd-input',
+              min: String(HOLD_MIN),
+              max: String(HOLD_MAX),
+              step: '10',
+              value: String(holdMs),
+              'aria-label': '单击延迟',
+              onChange: (event) => {
+                const next = writeHoldMs(event.target.value)
+                setHoldMs(next)
+              },
+            }),
+            h('span', { className: 'dscd-unit' }, 'ms'))))
+    }
+
+    // --- plugin ----------------------------------------------------------------
+
+    function apply(ctx) {
+      // The client graph can activate one bundle twice (boot row plus a reload);
+      // a second listener pair would hold every click twice.
+      if (typeof window !== 'undefined' && window.__DSH_SESSION_CLICK_DELAY__) return
+      if (typeof window !== 'undefined') window.__DSH_SESSION_CLICK_DELAY__ = true
+      console.info('[dsh-session-click-delay] ready — the first click on a session row is held')
+
+      const install = () => {
+        document.addEventListener('click', onRowClick, true)
+        document.addEventListener('dblclick', onRowDoubleClick, true)
+        return () => {
+          document.removeEventListener('click', onRowClick, true)
+          document.removeEventListener('dblclick', onRowDoubleClick, true)
+          lastReplay = null
+          releaseHeldClick()
+          if (typeof window !== 'undefined') window.__DSH_SESSION_CLICK_DELAY__ = false
+        }
+      }
+      if (ctx && typeof ctx.effect === 'function') ctx.effect(install)
+      else install()
+
+      if (ctx && typeof ctx.effect === 'function') {
+        ctx.effect(() => {
+          const tag = ensureCardStyle()
+          return () => {
+            if (tag !== null && tag.parentNode !== null) tag.parentNode.removeChild(tag)
+          }
+        }, NS + ': card stylesheet')
+
+        // The switch on the plugin page. Inside the aggregator the row id is the
+        // aggregator's, so that registration cannot match there - the aggregator
+        // renders the exported card instead.
+        ctx.effect(() => {
+          try {
+            return ctx.slots.inject('plugins.row.config', () =>
+              ctx.slots.register(
+                { name: 'plugins.row.config', key: 'dsh-session-click-delay#session-click-delay' },
+                DelayCard,
+              ))
+          } catch (error) {
+            console.warn('[' + NS + '] 无法挂载插件页设置：', error)
+            return undefined
+          }
+        }, NS + ': row config')
+      }
+    }
+
+    return {
+      inject: ['slots'],
+      // Exported so the aggregator renders this card rather than a copy; its own row
+      // registration above only fires when the plugin is installed standalone.
+      __settings: { DelayCard },
+      __ui: { pluginId: NS, css: () => CARD_CSS },
+      apply,
+      __readHoldMs: readHoldMs,
+      __writeHoldMs: writeHoldMs,
+    }
+  }
+
     // ===== vendored dsh-session-inline-rename =====
     const factory_dsh_session_inline_rename = (require) => {
     const React = require('react')
@@ -6794,198 +7122,7 @@ window.__ModuleLoader__.load({
       hideRing()
     }
 
-    /**
-     * How long the first click is held, in milliseconds.
-     *
-     * Clamped rather than trusted: a stored value from a hand-edited store must not
-     * be able to freeze every click (0 is a legitimate OFF, anything above the top of
-     * the useful range would make a double click impossible to finish).
-     */
-    function readHoldMs() {
-      try {
-        if (typeof localStorage !== 'undefined' && localStorage !== null) {
-          const raw = localStorage.getItem(HOLD_KEY)
-          if (raw !== null) {
-            const parsed = Number(raw)
-            if (Number.isFinite(parsed)) {
-              return Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(parsed)))
-            }
-          }
-        }
-      } catch (error) {
-        // A locked-down store must not stop the gate from working.
-      }
-      return HOLD_DEFAULT
-    }
 
-    /** Store a new hold; the next click reads it, so no reload is needed. */
-    function writeHoldMs(value) {
-      const parsed = Number(value)
-      const clamped = Number.isFinite(parsed)
-        ? Math.min(HOLD_MAX, Math.max(HOLD_MIN, Math.round(parsed)))
-        : HOLD_DEFAULT
-      try {
-        if (typeof localStorage !== 'undefined' && localStorage !== null) {
-          localStorage.setItem(HOLD_KEY, String(clamped))
-        }
-      } catch (error) {
-        // Same as above: the in-memory path still applies on the next read.
-      }
-      return clamped
-    }
-
-    // --- sidebar row click gate ------------------------------------------------
-    //
-    // The product navigates on `click` (Rows.tsx: onClick -> onOpen) and only opens its
-    // rename dialog on the `dblclick` that follows the second click. A fast double click
-    // therefore switches the session before the dialog appears. One click cannot know
-    // whether a second is coming, so the first click is held briefly: if another arrives
-    // within HOLD_MS both are swallowed (the product's own dblclick still opens its
-    // dialog), otherwise the click is replayed so the session opens as usual.
-    // Fixed at the request's value: a normal double click finishes inside the hold, so the
-    // first click of a pair is never replayed. A single click on another row's title
-    // therefore navigates after this delay; a slower pair is undone by the dblclick
-    // handler below, which opens the previous session again.
-    /** Where the hold length is stored; the settings card writes the same key. */
-    const HOLD_KEY = 'dsh-session-inline-rename:hold-ms'
-    /** The value this was tuned at; also the fallback for a bad read. */
-    const HOLD_DEFAULT = 120
-    /** 0 turns the gate off, 600 is the top of the useful range. */
-    const HOLD_MIN = 0
-    const HOLD_MAX = 600
-    let heldClick = null
-    let replaying = false
-    let lastReplay = null
-
-    function rowOfNode(node) {
-      const el = elementOf(node)
-      if (!el || typeof el.closest !== 'function') return null
-      return el.closest('[class*="_sessionRow"], [data-row-key^="session:"]')
-    }
-
-    function isRowSelected(row) {
-      const name = row && typeof row.className === 'string' ? row.className : ''
-      return /(^|\s)[A-Za-z0-9_-]*_selected(\s|$)/.test(name)
-    }
-
-    function releaseHeldClick() {
-      if (heldClick === null) return null
-      const held = heldClick
-      heldClick = null
-      if (held.timer !== null && typeof clearTimeout === 'function') clearTimeout(held.timer)
-      return held
-    }
-
-    function replayClick(held) {
-      const row = held.row
-      if (!row || row.isConnected === false) return
-      let event = null
-      try {
-        const view = typeof window === 'undefined' ? null : window
-        event = new MouseEvent('click', { bubbles: true, cancelable: true, view, detail: 1, clientX: held.x, clientY: held.y })
-      } catch (error) {
-        event = null
-      }
-      if (event === null || typeof row.dispatchEvent !== 'function') return
-      // Remember what this replay is about to replace: if the user turns out to be
-      // double clicking (slowly), the dblclick handler below puts the previous session
-      // back so the rename never leaves them somewhere else.
-      let previousRow = null
-      try {
-        previousRow = document.querySelector('[class*="_selected"][data-row-key^="session:"]')
-      } catch (error) {
-        previousRow = null
-      }
-      lastReplay = {
-        row,
-        previous: previousRow !== null && previousRow !== row ? previousRow : null,
-        at: Date.now(),
-      }
-      replaying = true
-      try {
-        row.dispatchEvent(event)
-      } finally {
-        replaying = false
-      }
-    }
-
-    /**
-     * Undo a replay that turned out to be the first half of a double click.
-     *
-     * Fast double clicks are already handled by the hold above. A slower one (say 350ms
-     * apart) lets the replay navigate first and only then fires the product dblclick, so
-     * the rename would leave the user on the wrong session. Here the previous session is
-     * opened again, and the product dialog keeps opening on the row that was double
-     * clicked.
-     */
-    function onRowDoubleClick(event) {
-      if (lastReplay === null) return
-      if (event.button !== 0) return
-      const row = rowOfNode(event.target)
-      if (row === null || row !== lastReplay.row) return
-      const el = elementOf(event.target)
-      const titleEl = el && typeof el.closest === 'function' ? el.closest('[class*="_title"]') : null
-      if (titleEl === null || titleEl === undefined || typeof row.contains !== 'function' || !row.contains(titleEl)) return
-      const replay = lastReplay
-      lastReplay = null
-      if (Date.now() - replay.at > 900) return
-      const previous = replay.previous
-      if (previous === null || previous === undefined || previous.isConnected === false) return
-      let event2 = null
-      try {
-        const view = typeof window === 'undefined' ? null : window
-        event2 = new MouseEvent('click', { bubbles: true, cancelable: true, view, detail: 1 })
-      } catch (error) {
-        event2 = null
-      }
-      if (event2 === null || typeof previous.dispatchEvent !== 'function') return
-      replaying = true
-      try {
-        previous.dispatchEvent(event2)
-      } finally {
-        replaying = false
-      }
-    }
-    function onRowClick(event) {
-      if (replaying) return
-      if (event.button !== 0) return
-      if (event.detail === 0) return
-      const row = rowOfNode(event.target)
-      if (row === null) return
-      const el = elementOf(event.target)
-      const titleEl = el && typeof el.closest === 'function' ? el.closest('[class*="_title"]') : null
-      if (titleEl === null || titleEl === undefined || typeof row.contains !== 'function' || !row.contains(titleEl)) return
-      if (isRowSelected(row)) return
-      if (event.detail >= 2) {
-        if (heldClick !== null && heldClick.row === row) {
-          releaseHeldClick()
-          event.preventDefault()
-          event.stopPropagation()
-          return
-        }
-        // The first half of this pair was already replayed (the hold ran out); swallow
-        // the second click as well and let the dblclick handler roll the navigation back.
-        if (lastReplay !== null && lastReplay.row === row && Date.now() - lastReplay.at < 900) {
-          event.preventDefault()
-          event.stopPropagation()
-        }
-        return
-      }
-      const previous = releaseHeldClick()
-      if (previous !== null) replayClick(previous)
-      event.preventDefault()
-      event.stopPropagation()
-      heldClick = {
-        row,
-        x: event.clientX,
-        y: event.clientY,
-        at: Date.now(),
-        timer: typeof setTimeout === 'function' ? setTimeout(() => {
-          const held = releaseHeldClick()
-          if (held !== null) replayClick(held)
-        }, readHoldMs()) : null,
-      }
-    }
     function onClick(event) {
       if (event.button !== 0) return
       if (editor !== null) return
@@ -6999,73 +7136,6 @@ window.__ModuleLoader__.load({
       openEditor(target)
     }
 
-    // --- the settings card ------------------------------------------------------
-
-    const CARD_CSS = [
-      '.dsin-form{display:flex;flex-direction:column;gap:8px}',
-      '.dsin-setting{position:relative;display:flex;align-items:center;gap:16px;padding:12px 0;width:100%}',
-      '.dsin-setting-text{flex:1;min-width:0}',
-      '.dsin-setting-title{font-size:13px;font-weight:600;line-height:20px}',
-      '.dsin-setting-desc{font-size:12px;line-height:18px;color:var(--dsw-alias-label-primary,#111);opacity:0;margin-top:2px}',
-      '.dsin-setting:hover .dsin-setting-desc{opacity:1}',
-      '.dsin-input{flex:none;width:72px;height:28px;box-sizing:border-box;padding:0 8px;border-radius:6px;',
-        'border:1px solid var(--dsw-alias-border-l2,rgba(0,0,0,.12));background:transparent;',
-        'color:var(--dsw-alias-label-primary,#111);font:inherit;font-size:13px;text-align:right;',
-        'font-variant-numeric:tabular-nums}',
-      '.dsin-input:focus-visible{outline:2px solid var(--dsw-focus-ring-color,rgba(76,141,255,.45));outline-offset:1px}',
-      '.dsin-unit{flex:none;font-size:12px;color:var(--dsw-alias-label-secondary,#61666d)}',
-    ].join('\n')
-
-    function ensureCardStyle() {
-      if (typeof document === 'undefined') return null
-      const id = 'dsh-session-inline-rename/card.css'
-      const existing = document.querySelector('style[data-plugin-css="' + id + '"]')
-      if (existing !== null) return existing
-      const tag = document.createElement('style')
-      tag.dataset.plugin = 'dsh-session-inline-rename'
-      tag.dataset.pluginCss = id
-      tag.textContent = CARD_CSS
-      document.head.appendChild(tag)
-      return tag
-    }
-
-    /**
-     * The hold length, on the plugin page.
-     *
-     * One number and no save button: the field writes on change, and the gate reads
-     * the stored value on the next click, so the effect is immediate.
-     */
-    function DelayCard(props) {
-      const [value, setValue] = React.useState(readHoldMs)
-      const view = props === null || props === undefined ? undefined : props.view
-      if (view === 'summary') {
-        const current = readHoldMs()
-        return current === 0 ? '点击不延迟' : '点击按住 ' + current + ' ms'
-      }
-      const commit = (next) => {
-        const clamped = writeHoldMs(next)
-        setValue(clamped)
-      }
-      return h('div', { className: 'dsin-form' },
-        h('div', { className: 'dsin-setting' },
-          h('div', { className: 'dsin-setting-text' },
-            h('div', { className: 'dsin-setting-title' }, '双击改名等待'),
-            h('div', { className: 'dsin-setting-desc' },
-              '双击会话行改名时，第一次点击先按住这么久，避免先把会话切走。0 = 不按住，单击立刻生效。')),
-          h('input', {
-            className: 'dsin-input',
-            type: 'number',
-            min: HOLD_MIN,
-            max: HOLD_MAX,
-            step: 10,
-            value: value,
-            'aria-label': '双击改名等待毫秒数',
-            onChange: (event) => commit(event.target.value),
-          }),
-          h('span', { className: 'dsin-unit' }, 'ms'))
-      )
-    }
-
     // --- plugin ----------------------------------------------------------------
 
     function apply(ctx) {
@@ -7077,8 +7147,6 @@ window.__ModuleLoader__.load({
       console.info('[dsh-session-inline-rename] ready — click the header title to rename')
       const install = () => {
         document.addEventListener('click', onClick, true)
-        document.addEventListener('click', onRowClick, true)
-        document.addEventListener('dblclick', onRowDoubleClick, true)
         document.addEventListener('mouseover', onHover, true)
         document.addEventListener('mouseout', onOut, true)
         // Not every environment that runs this bundle has a window (the tests drive
@@ -7090,10 +7158,6 @@ window.__ModuleLoader__.load({
         }
         return () => {
           document.removeEventListener('click', onClick, true)
-          document.removeEventListener('click', onRowClick, true)
-          document.removeEventListener('dblclick', onRowDoubleClick, true)
-          lastReplay = null
-          releaseHeldClick()
           document.removeEventListener('mouseover', onHover, true)
           document.removeEventListener('mouseout', onOut, true)
           if (hasWindow) {
@@ -7107,40 +7171,13 @@ window.__ModuleLoader__.load({
       }
       if (ctx && typeof ctx.effect === 'function') ctx.effect(install)
       else install()
-
-      // The card's stylesheet, so the form looks right even before the page renders.
-      if (ctx && typeof ctx.effect === 'function') {
-        ctx.effect(() => {
-          const tag = ensureCardStyle()
-          return () => {
-            if (tag !== null && tag.parentNode !== null) tag.parentNode.removeChild(tag)
-          }
-        }, 'dsh-session-inline-rename: card stylesheet')
-
-        // The switch on the plugin page. Inside the aggregator the row id is the
-        // aggregator's, so that registration cannot match there - the aggregator
-        // renders the exported card instead.
-        ctx.effect(() => {
-          try {
-            return ctx.slots.inject('plugins.row.config', () =>
-              ctx.slots.register(
-                { name: 'plugins.row.config', key: 'dsh-session-inline-rename#session-inline-rename' },
-                DelayCard,
-              ))
-          } catch (error) {
-            console.warn('[dsh-session-inline-rename] 无法挂载插件页开关：', error)
-            return undefined
-          }
-        }, 'dsh-session-inline-rename: row config')
-      }
     }
 
     return {
-      inject: ['slots'],
-      // Exported so the aggregator renders this card rather than a copy; its own
-      // row registration above only fires when the plugin is installed standalone.
-      __settings: { DelayCard },
-      __ui: { pluginId: 'dsh-session-inline-rename', css: () => CARD_CSS },
+      inject: [],
+      // No settings card: the click delay moved to dsh-session-click-delay, and this
+      // plugin has no tunable of its own. Keeping an empty card would put a page in
+      // the plugin list that does nothing.
       apply,
       __resolveTarget: resolveTarget,
       __sessionIdForHeader: sessionIdForHeader,
@@ -10596,7 +10633,7 @@ window.__ModuleLoader__.load({
   }
 
     // --- which factories this plugin mounts ---
-    const VENDORED_TABLE = { "dsh-delete-session": factory_dsh_delete_session, "dsh-session-relocate": factory_dsh_session_relocate, "dsh-session-inline-rename": factory_dsh_session_inline_rename, "dsh-session-counts": factory_dsh_session_counts, "dsh-declutter": factory_dsh_declutter, "dsh-settings-launcher": factory_dsh_settings_launcher }
+    const VENDORED_TABLE = { "dsh-delete-session": factory_dsh_delete_session, "dsh-session-relocate": factory_dsh_session_relocate, "dsh-session-click-delay": factory_dsh_session_click_delay, "dsh-session-inline-rename": factory_dsh_session_inline_rename, "dsh-session-counts": factory_dsh_session_counts, "dsh-declutter": factory_dsh_declutter, "dsh-settings-launcher": factory_dsh_settings_launcher }
 
     // --- this plugin's own browser half ---
 
@@ -10611,7 +10648,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.3.5'
+    const PLUGIN_VERSION = '0.4.0'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
@@ -10623,6 +10660,7 @@ window.__ModuleLoader__.load({
     const VENDORED = [
       'dsh-delete-session',
       'dsh-session-relocate',
+      'dsh-session-click-delay',
       'dsh-session-inline-rename',
       'dsh-session-counts',
       'dsh-declutter',
@@ -10787,6 +10825,22 @@ window.__ModuleLoader__.load({
         }
       },
       {
+        "id": "dsh-session-click-delay",
+        "package": "dsh-session-click-delay",
+        "suffix": "click-delay",
+        "feature": "click-delay",
+        "kind": "action",
+        "repo": "https://github.com/DDDMUC/dsh-session-click-delay",
+        "title": {
+          "zh": "侧栏单击延迟",
+          "en": "Sidebar click delay"
+        },
+        "pitch": {
+          "zh": "侧栏会话行的第一次点击先驻留一下，让双击有机会触发 DSH 自己的改名框：扣住期间来第二次就一起吞掉，没来就重放这次点击。没有任何改名界面，对话框是 DSH 的。",
+          "en": "Holds the first click on a sidebar session row so the product own double-click rename can open: a second click inside the hold swallows both, otherwise the click is replayed. No rename UI of its own - the dialog is DSH. "
+        }
+      },
+      {
         "id": "dsh-session-inline-rename",
         "package": "dsh-session-inline-rename",
         "suffix": "rename",
@@ -10945,9 +10999,9 @@ window.__ModuleLoader__.load({
           "key": "session-relocate.move"
         },
         {
-          "component": "dsh-session-inline-rename",
+          "component": "dsh-session-click-delay",
           "name": "plugins.row.config",
-          "key": "dsh-session-inline-rename#session-inline-rename"
+          "key": "dsh-session-click-delay#session-click-delay"
         },
         {
           "component": "dsh-session-counts",
@@ -11038,15 +11092,15 @@ window.__ModuleLoader__.load({
           }
         },
         {
-          "component": "dsh-session-inline-rename",
+          "component": "dsh-session-click-delay",
           "exportPath": "__settings.DelayCard",
           "tabLabel": {
-            "zh": "双击改名",
-            "en": "Rename delay"
+            "zh": "单击延迟",
+            "en": "Click delay"
           },
           "label": {
-            "zh": "双击改名等待",
-            "en": "Double-click rename hold"
+            "zh": "单击延迟",
+            "en": "Click delay"
           }
         }
       ]

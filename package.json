@@ -1,6 +1,6 @@
 {
   "name": "dsh-better-sidebar-left",
-  "version": "0.3.5",
+  "version": "0.4.0",
   "description": "Session management for DeepSeek Harness in one install: delete a session with a risk-checked confirmation, move one across workspaces (menu and drag), rename one by double-clicking its title, show per-workspace session counts, and declutter both the sidebar and the conversation's collapsed turns. Self-contained: the plugin list shows this one row, and the five components are vendored inside it - installing this plugin installs nothing else.",
   "type": "module",
   "main": "src/index.js",
@@ -9,6 +9,7 @@
     "./client": "./src/client.js",
     "./delete": "./src/shell.js",
     "./relocate": "./src/shell.js",
+    "./click-delay": "./src/shell.js",
     "./rename": "./src/shell.js",
     "./counts": "./src/shell.js",
     "./declutter": "./src/shell.js",
@@ -81,8 +82,8 @@
       "dsh-session-inline-rename": {
         "repo": "https://github.com/DDDMUC/dsh-session-inline-rename",
         "ref": "main",
-        "commit": "bea210676f06c13895a7ce4e6860f3c79de19192",
-        "version": "0.3.2"
+        "commit": "9c5a47a87735cc0a48315949aeb9ac83f31a3458",
+        "version": "0.4.0"
       },
       "dsh-session-counts": {
         "repo": "https://github.com/DDDMUC/dsh-session-counts",
@@ -101,6 +102,12 @@
         "ref": "main",
         "commit": "4685ab923be4a6a388fcd061f0ac9d5430a50ffc",
         "version": "0.0.5"
+      },
+      "dsh-session-click-delay": {
+        "repo": "https://github.com/DDDMUC/dsh-session-click-delay",
+        "ref": "main",
+        "commit": "766bf8fe3a84a1cdfdf7e1b2ea2bf57b8cbcffb4",
+        "version": "0.0.1"
       }
     },
     "client": {

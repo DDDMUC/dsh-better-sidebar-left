@@ -9,16 +9,19 @@ const module = await import(pathToFileURL(join(root, 'src', 'vendor', 'dsh-sessi
 // The factory now asks for react, so this has to answer it like the aggregator does.
 const plugin = module.default((id) => (id === 'react' ? { createElement: () => null, useState: (i) => [i, () => {}], useEffect: () => {} } : null))
 
-test('the sidebar row is guarded against double-click navigation, not renamed', () => {
-  // Removed on request: renaming happens on the header title only. The row keeps its
-  // product behaviour (a click opens the session, the product owns renaming there).
+test('this plugin renames the header title and nothing else', () => {
+  // The sidebar row keeps its product behaviour: a click opens the session and the
+  // product owns renaming there. The click gate that makes that double click land
+  // lives in dsh-session-click-delay now, not here - so none of its machinery may
+  // have been left behind, and none of the rename machinery may have gone with it.
   const source = readFileSync(join(root, 'src', 'vendor', 'dsh-session-inline-rename.js'), 'utf8')
   assert.ok(source.includes('[class*="_crumbCurrent"]'), 'the header title is still resolved')
-  assert.ok(source.includes('[data-row-key^="session:"]'), 'the click gate needs the row selector')
-  assert.ok(source.includes('_sessionRow'), 'the click gate needs the row class')
-  assert.ok(source.includes('HOLD_MS'), 'the gate holds the first click')
+  for (const gone of ['_sessionRow', '[data-row-key^="session:"]', 'HOLD_MS', 'readHoldMs', 'replayClick', 'onRowClick', 'onRowDoubleClick']) {
+    assert.ok(!source.includes(gone), 'the click gate moved out; ' + gone + ' must be gone from this half')
+  }
   assert.ok(!source.includes('onDoubleClick'), 'no double-click handler may remain')
   assert.ok(!source.includes('sessionIdOfRow'), 'the row id reader is gone too')
+  assert.ok(source.includes('__settings') === false || source.includes('DelayCard') === false, 'the delay card moved with the gate')
 })
 
 /** A minimal element: real descendants, real closest(), fake attributes only. */

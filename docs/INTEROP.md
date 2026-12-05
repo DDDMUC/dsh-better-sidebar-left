@@ -5,18 +5,19 @@
 
 ## 0. 参与方
 
-本包聚合六个独立插件。每一个都有各自的仓库、各自的 `cordis.patch.yml`，单独装也是完整可用的插件。
+本包聚合七个独立插件。每一个都有各自的仓库、各自的 `cordis.patch.yml`，单独装也是完整可用的插件。
 
 | 组件 | 类型 | 仓库 | 装载行后缀 |
 |---|---|---|---|
 | `dsh-delete-session` | action | DDDMUC/dsh-delete-session | `delete` |
 | `dsh-session-relocate` | action | DDDMUC/dsh-session-relocate | `relocate` |
+| `dsh-session-click-delay` | action | DDDMUC/dsh-session-click-delay | `click-delay` |
 | `dsh-session-inline-rename` | action | DDDMUC/dsh-session-inline-rename | `rename` |
 | `dsh-session-counts` | decor | DDDMUC/dsh-session-counts | `counts` |
 | `dsh-declutter` | maintenance | DDDMUC/dsh-declutter | `declutter` |
 | `dsh-settings-launcher` | maintenance | DDDMUC/dsh-settings-launcher | `launcher` |
 
-插件列表里只有本包一行（`dsh-better-sidebar-left` 0.3.5）。六个组件的装载行是
+插件列表里只有本包一行（`dsh-better-sidebar-left` 0.4.0）。七个组件的装载行是
 `dsh-better-sidebar-left/<后缀>`，见 §11 的机制 A / B。
 
 ## 1. 铁律
@@ -70,7 +71,7 @@ loopback 校验留在宿主侧。
 | `dsh-session-relocate` | `plugins.row.config` | `id: session-relocate-children-row-1` | 100 |
 | `dsh-session-relocate` | `plugins.bundle.config` | `id: session-relocate-children-bundle` | 100 |
 | `dsh-session-relocate` | `contextMenu.icon` | `key: session-relocate.move` | — |
-| `dsh-session-inline-rename` | `plugins.row.config` | `key: dsh-session-inline-rename#session-inline-rename` | — |
+| `dsh-session-click-delay` | `plugins.row.config` | `key: dsh-session-click-delay#session-click-delay` | — |
 | `dsh-session-counts` | `shell.overlay` | `id: session-counts` | 50 |
 | `dsh-session-counts` | `plugins.row.config` | `key: dsh-session-counts#session-counts` | — |
 | `dsh-session-counts` | `plugins.row.config` | `key: @local/dsh-session-counts#session-counts` | — |
@@ -90,6 +91,7 @@ loopback 校验留在宿主侧。
 |---|---|---|
 | `dsh-delete-session` | `dsds` | `data-dsh-delete-session`、`dsdel-` |
 | `dsh-session-relocate` | `dssr` | `data-dshsm`、`data-dshsm-toast`、`dshsm-` |
+| `dsh-session-click-delay` | `dscd` | `dsh-session-click-delay`、`dscd-` |
 | `dsh-session-inline-rename` | `dssn` | `data-dsh-session-rename` |
 | `dsh-session-counts` | `dssc` | `data-dsh-count`、`data-dsh-total`、`data-dsh-session-counts` |
 | `dsh-settings-launcher` | `dsd` | `data-dsd-style`、`data-dsd-cards`、`dsd-` |
@@ -160,7 +162,7 @@ loopback 校验留在宿主侧。
 | `dsh-session-counts` | `CountsModeCard`（计数口径） | ⚠ 需组件导出 |
 | `dsh-declutter` | `SettingsCard`（规则开关 / 侧栏各项） | ⚠ 需组件导出；但它的侧栏面板入口走
   `sidebar.panellist` + `main` 槽位，**不依赖行 id**，所以侧栏整理的面板仍然可达 |
-| `dsh-session-inline-rename` | `__settings.DelayCard`（双击改名的等待毫秒数） | ✅ 本包设置页 |
+| `dsh-session-click-delay` | `__settings.DelayCard`（单击延迟毫秒数） | ✅ 本包设置页 |
 
 ## 7. 已知外部冲突：`dsh-declutter` ↔ `dsh-sidebar-declutter`
 

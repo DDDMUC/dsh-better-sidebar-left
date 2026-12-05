@@ -42,7 +42,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.3.5'
+    const PLUGIN_VERSION = '0.4.0'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
@@ -54,6 +54,7 @@ window.__ModuleLoader__.load({
     const VENDORED = [
       'dsh-delete-session',
       'dsh-session-relocate',
+      'dsh-session-click-delay',
       'dsh-session-inline-rename',
       'dsh-session-counts',
       'dsh-declutter',

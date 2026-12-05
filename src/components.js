@@ -24,7 +24,7 @@
 export const PLUGIN_ID = 'dsh-better-sidebar-left'
 
 /** Keep in sync with package.json and src/sidebar.js. */
-export const PLUGIN_VERSION = '0.3.5'
+export const PLUGIN_VERSION = '0.4.0'
 
 /**
  * The five components, in the order the user meets them in the sidebar.
@@ -128,6 +128,23 @@ export const COMPONENTS = [
     dom: { allocated: 'dssr', prefixes: ['data-dshsm', 'data-dshsm-toast', 'dshsm-'] },
   },
   {
+    id: 'dsh-session-click-delay',
+    package: 'dsh-session-click-delay',
+    suffix: 'click-delay',
+    feature: 'click-delay',
+    kind: 'action',
+    repo: 'https://github.com/DDDMUC/dsh-session-click-delay',
+    title: { zh: '侧栏单击延迟', en: 'Sidebar click delay' },
+    pitch: {
+      zh: '侧栏会话行的第一次点击先驻留一下，让双击有机会触发 DSH 自己的改名框：扣住期间来第二次就一起吞掉，没来就重放这次点击。没有任何改名界面，对话框是 DSH 的。',
+      en: 'Holds the first click on a sidebar session row so the product own double-click rename can open: a second click inside the hold swallows both, otherwise the click is replayed. No rename UI of its own - the dialog is DSH. ',
+    },
+    slots: [{ name: 'plugins.row.config', key: 'dsh-session-click-delay#session-click-delay' }],
+    routes: [],
+    hostInject: [],
+    dom: { allocated: 'dscd', prefixes: ['dsh-session-click-delay', 'dscd-'] },
+  },
+  {
     id: 'dsh-session-inline-rename',
     package: 'dsh-session-inline-rename',
     suffix: 'rename',
@@ -139,7 +156,7 @@ export const COMPONENTS = [
       zh: '点顶栏那条会话标题就地改成输入框，Enter 存 / Esc 取消；改的是标题，不碰会话日志。侧边栏那一行留给产品自己的点击。',
       en: 'Clicking the header session title turns it into a field in place - Enter saves, Esc cancels, and only the title is touched. The sidebar row keeps the product own click.',
     },
-    slots: [{ name: 'plugins.row.config', key: 'dsh-session-inline-rename#session-inline-rename' }],
+    slots: [],
     routes: ['POST /dsh-session-rename/rename'],
     hostInject: [],
     dom: { allocated: 'dssn', prefixes: ['data-dsh-session-rename'] },
@@ -262,7 +279,7 @@ export const INTEROP = {
     { component: 'dsh-delete-session', exportPath: '__settings.SettingsCard', tabLabel: { zh: '删除会话', en: 'Delete' }, label: { zh: '删除会话', en: 'Delete a session' } },
     { component: 'dsh-session-relocate', exportPath: '__settings.ChildrenSetting', tabLabel: { zh: '移动会话', en: 'Move' }, label: { zh: '连同子对话', en: 'Include child conversations' } },
     { component: 'dsh-settings-launcher', exportPath: '__settings.SwitchCard', tabLabel: { zh: '设置入口', en: 'Settings entry' }, label: { zh: '设置入口', en: 'Settings entry' } },
-    { component: 'dsh-session-inline-rename', exportPath: '__settings.DelayCard', tabLabel: { zh: '双击改名', en: 'Rename delay' }, label: { zh: '双击改名等待', en: 'Double-click rename hold' } },
+    { component: 'dsh-session-click-delay', exportPath: '__settings.DelayCard', tabLabel: { zh: '单击延迟', en: 'Click delay' }, label: { zh: '单击延迟', en: 'Click delay' } },
   ],
   /** This plugin's own registrations: one row config seat, nothing else. */
   pluginSlots: [{ name: 'plugins.row.config', key: PLUGIN_ID + '#' + PLUGIN_ID }],
