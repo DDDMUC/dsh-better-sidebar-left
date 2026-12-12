@@ -6288,7 +6288,7 @@ window.__ModuleLoader__.load({
     /** Where the hold length lives. Shared with the settings card. */
     const HOLD_KEY = 'dsh-session-click-delay:hold-ms'
     /** Tuned default, and the fallback for an unreadable store. */
-    const HOLD_DEFAULT = 120
+    const HOLD_DEFAULT = 250
     /** 0 turns the gate off; 600 is the top of the useful range. */
     const HOLD_MIN = 0
     const HOLD_MAX = 600
@@ -10070,7 +10070,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.5.2-alpha.3'
+    const PLUGIN_VERSION = '0.5.2'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'

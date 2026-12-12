@@ -1,6 +1,6 @@
 // dsh-session-click-delay browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-session-click-delay/client.js  (v0.0.2, sha256 24bd48cbc85c77b2)
+// Source: https://github.com/DDDMUC/dsh-session-click-delay/client.js  (v0.0.3, sha256 d5c5035ddf03bf5b)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
@@ -14,7 +14,7 @@ export default (require) => {
     /** Where the hold length lives. Shared with the settings card. */
     const HOLD_KEY = 'dsh-session-click-delay:hold-ms'
     /** Tuned default, and the fallback for an unreadable store. */
-    const HOLD_DEFAULT = 120
+    const HOLD_DEFAULT = 250
     /** 0 turns the gate off; 600 is the top of the useful range. */
     const HOLD_MIN = 0
     const HOLD_MAX = 600
