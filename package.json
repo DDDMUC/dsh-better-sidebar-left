@@ -69,38 +69,38 @@
       "dsh-delete-session": {
         "repo": "https://github.com/DDDMUC/dsh-delete-session",
         "ref": "main",
-        "commit": "b6896355792a21ee4258b2f4f6b636d8a22b94e6",
-        "version": "0.5.6"
+        "commit": "dcfe5a2a90346e4d5ee052c54358cab0853a008e",
+        "version": "0.5.7"
       },
       "dsh-session-relocate": {
         "repo": "https://github.com/DDDMUC/dsh-session-relocate",
         "ref": "main",
-        "commit": "36a27453d31b94b4fa4371f1dcb484cfbe9b8893",
-        "version": "0.3.6"
+        "commit": "c70b308c6c6c77f01414841523ac160b7cbe692c",
+        "version": "0.3.7"
       },
       "dsh-session-counts": {
         "repo": "https://github.com/DDDMUC/dsh-session-counts",
         "ref": "main",
-        "commit": "51971fd0c7093fc4921fc2f70a602a9dd7e21f30",
-        "version": "0.0.3"
+        "commit": "cb4c8b2ad6567da207b84fec8e0452e585b6ccc5",
+        "version": "0.0.4"
       },
       "dsh-declutter": {
         "repo": "https://github.com/DDDMUC/dsh-declutter",
         "ref": "main",
-        "commit": "a439701ca268582c21bd58fda69b1e7867091063",
-        "version": "0.2.5"
+        "commit": "1a995c67ea60b1a042ac07baf0376e410ddb603a",
+        "version": "0.2.6"
       },
       "dsh-settings-launcher": {
         "repo": "https://github.com/DDDMUC/dsh-settings-launcher",
         "ref": "main",
-        "commit": "4685ab923be4a6a388fcd061f0ac9d5430a50ffc",
-        "version": "0.0.5"
+        "commit": "cc0edd92bdba9e625b31e7ae6d6f6025740f53aa",
+        "version": "0.0.6"
       },
       "dsh-session-click-delay": {
         "repo": "https://github.com/DDDMUC/dsh-session-click-delay",
         "ref": "main",
-        "commit": "eb661afbbf24ed213f3ccabad45647a504a587df",
-        "version": "0.0.1"
+        "commit": "f3afdb43a7a4710310942826aeb470c3499a97c5",
+        "version": "0.0.2"
       }
     },
     "client": {
