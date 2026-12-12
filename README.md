@@ -107,9 +107,9 @@ npm run bump 0.5.0     # 三处版本号一起动
 `src/client.js` 与 `src/vendor/*.js` 都是 **GENERATED**，手改会被下一次 `npm run build` 覆盖，
 `test/sync.test.js` 也会先失败。改组件请去组件仓库，改本包自己的逻辑改 `src/sidebar.js`。
 
-vendor 的源是 **GitHub 仓库的本地检出**：`../dsh-better-sidebar-left-src/components/<包名>/`，
-每个都是一个 git 仓库，基线提交里记着它对应 GitHub 上的哪个 commit（默认路径，可用
-`--workspace` 覆盖）。它**不会**读你工作区里那些正在开发的组件工作树。
+vendor 的源是**每个组件自己的 GitHub 仓库的本地检出**，逐个在 `dsh.vendorSources` 里
+声明到具体 commit（检出目录由 `--workspace` 指定）。它**不会**读你工作区里那些
+正在开发的组件工作树。
 
 `npm run verify:manifest` 因此是**离线**的：不查 npm registry，只核对「声明了哪个仓库/哪个
 commit/哪个版本」与「本地那份检出是不是真的干净地停在那个 commit 上」，再和

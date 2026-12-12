@@ -1,6 +1,6 @@
 // dsh-session-click-delay host half (dsh-session-click-delay.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-click-delay/index.js  (v0.0.1, sha256 308243c3cd04e512)
+// Source: https://github.com/DDDMUC/dsh-session-click-delay/index.js  (v0.0.1, sha256 308243c3cd04e512)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this

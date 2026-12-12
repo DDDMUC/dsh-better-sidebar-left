@@ -1,7 +1,8 @@
 # src/vendor/host/ - the five host halves, GENERATED
 
-`tools/vendor.mjs` writes every `.js` file in this directory from the component
-checkouts in `../../../../dsh-better-sidebar-left-src/components/`. **Do not edit them**;
+`tools/vendor.mjs` writes every `.js` file in this directory from local git checkouts
+of each component's own repository (see `dsh.vendorSources` in `package.json`).
+**Do not edit them**;
 `npm run vendor --check` (and `test/sync.test.js`) fails when they are stale.
 
 `src/shell.js` mounts `<component id>.js` for the row whose `config.plugin` names that

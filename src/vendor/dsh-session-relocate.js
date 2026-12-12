@@ -1,6 +1,6 @@
 // dsh-session-relocate browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-relocate/lib/client.js  (v0.3.6-alpha.2, sha256 6cb84f08fb520005)
+// Source: https://github.com/DDDMUC/dsh-session-relocate/lib/client.js  (v0.3.6, sha256 6cb84f08fb520005)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this

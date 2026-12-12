@@ -125,7 +125,7 @@ npm run bump 0.5.0     # bump the version in all three places
 this package's own logic in `src/sidebar.js`.
 
 The vendoring source is the **local checkout of the GitHub repositories**:
-`../dsh-better-sidebar-left-src/components/<package>/`, each a git repository whose history records
+each component's own GitHub repository, checked out locally; `dsh.vendorSources` records
 which upstream commit it corresponds to (the default path; `--workspace` overrides it). It never
 reads the working trees of components you are developing.
 

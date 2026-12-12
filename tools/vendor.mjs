@@ -260,7 +260,7 @@ for (const component of COMPONENTS) {
   const clientHeader = [
     '// ' + component.id + ' browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.',
     '//',
-    '// Source: ../dsh-better-sidebar-left-src/components/' + component.id + '/' + relativeClient + '  (v' + version + ', sha256 ' + clientSha + ')',
+    '// Source: ' + (component.repo || component.id) + '/' + relativeClient + '  (v' + version + ', sha256 ' + clientSha + ')',
     '// Regenerate with npm run vendor; test/sync.test.js fails when this is stale.',
     '//',
     '// The component registers its factory with the host module loader; inside this',
@@ -278,7 +278,7 @@ for (const component of COMPONENTS) {
     const header = [
       '// ' + component.id + ' host half (' + file.name + '), VENDORED by tools/vendor.mjs - DO NOT EDIT.',
       '//',
-      '// Source: ../dsh-better-sidebar-left-src/components/' + component.id + '/' + (file.name === component.id + '.js' ? relativeHost : 'a sibling module') + '  (v' + version + ', sha256 ' + hostSha + ')',
+      '// Source: ' + (component.repo || component.id) + '/' + (file.name === component.id + '.js' ? relativeHost : 'a sibling module') + '  (v' + version + ', sha256 ' + hostSha + ')',
       '// Regenerate with npm run vendor; test/sync.test.js fails when this is stale.',
       '//',
       '// src/shell.js mounts the copy named after the component, which is why this',

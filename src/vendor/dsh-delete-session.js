@@ -1,6 +1,6 @@
 // dsh-delete-session browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-delete-session/src/client.js  (v0.5.6, sha256 f6ef250c0d6889be)
+// Source: https://github.com/DDDMUC/dsh-delete-session/src/client.js  (v0.5.6, sha256 f6ef250c0d6889be)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this

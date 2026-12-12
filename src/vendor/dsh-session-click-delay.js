@@ -1,6 +1,6 @@
 // dsh-session-click-delay browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: ../dsh-better-sidebar-left-src/components/dsh-session-click-delay/client.js  (v0.0.1, sha256 24bd48cbc85c77b2)
+// Source: https://github.com/DDDMUC/dsh-session-click-delay/client.js  (v0.0.1, sha256 24bd48cbc85c77b2)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
