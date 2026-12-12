@@ -3395,6 +3395,50 @@ window.__ModuleLoader__.load({
     var primitives = null;
     try { primitives = require('@deepseek-ai/dsh-client-ui-primitives'); } catch (error) { primitives = null; }
 
+    /*
+     * DSH 把「存储标题」和「显示名」分成两层。
+     *
+     * 工作区的 title 是 Host 初始化时写死的，不随界面语言变化；只有 title 恰好等于
+     * 自动标题 `default-workspace` 时，官方界面才把它换成本地化的默认名 ——
+     * `workspaceDisplayTitle(title, localizedDefault)` 就一句判断：
+     *   title === 'default-workspace' ? localizedDefault : title
+     *（dsh-client-ui-workspace / dsh-client-ui-conversation 各有一份同样的实现）。
+     *
+     * 直接渲染 workspace.title 就会露出 `default-workspace`，而官方侧栏显示「默认工作区」。
+     * 这里补上同一层映射，所有渲染点统一走 labelOf()，避免以后再加一处又漏。
+     *
+     * 文案逐字取自 @deepseek-ai/dsh-client-locale 的 workspace.defaultName（zh / en / ja）。
+     * 语言为什么看浏览器：locale 插件的 Host 半只存显式偏好，源码注释写明
+     * "absence delegates to the browser" —— 最终语言由浏览器决定，Host 不知道。
+     * 以后 DSH 若给插件暴露 t()，应把 defaultWorkspaceLabel 换成它。
+     */
+    var DEFAULT_WORKSPACE_DIRECTORY = 'default-workspace'
+    var DEFAULT_WORKSPACE_NAMES = { zh: '默认工作区', ja: 'デフォルトワークスペース', en: 'Default workspace' }
+
+    function currentLanguage() {
+      var lang = ''
+      if (typeof document !== 'undefined' && document.documentElement !== null && document.documentElement !== undefined) {
+        lang = String(document.documentElement.lang || '')
+      }
+      if (lang.length === 0 && typeof navigator !== 'undefined') lang = String(navigator.language || '')
+      return lang.toLowerCase()
+    }
+
+    function defaultWorkspaceLabel() {
+      var lang = currentLanguage()
+      if (lang.indexOf('zh') === 0) return DEFAULT_WORKSPACE_NAMES.zh
+      if (lang.indexOf('ja') === 0) return DEFAULT_WORKSPACE_NAMES.ja
+      return DEFAULT_WORKSPACE_NAMES.en
+    }
+
+    /** One label for every place a workspace name is shown. */
+    function labelOf(workspace) {
+      var title = workspace !== null && workspace !== undefined && typeof workspace.title === 'string' && workspace.title.length > 0
+        ? workspace.title
+        : String(workspace !== null && workspace !== undefined && workspace.id !== undefined ? workspace.id : '')
+      return title === DEFAULT_WORKSPACE_DIRECTORY ? defaultWorkspaceLabel() : title
+    }
+
     var STYLE_ID = 'dsh-session-relocate-styles';
     var CSS = [
       '.dshsm-item{display:block;width:100%;box-sizing:border-box;text-align:left;font:inherit;font-size:13px;line-height:1.45;padding:6px 10px;border:0;border-radius:6px;background:0 0;color:inherit;cursor:pointer;white-space:normal;overflow-wrap:anywhere}',
@@ -4576,7 +4620,7 @@ window.__ModuleLoader__.load({
         return {
           workspace: workspace,
           id: String(workspace.id),
-          title: typeof workspace.title === "string" && workspace.title.length > 0 ? workspace.title : String(workspace.id),
+          title: labelOf(workspace),
           path: workspace.path,
         };
       }));
@@ -4670,7 +4714,7 @@ window.__ModuleLoader__.load({
         if (wantChildren() === false) payload.includeChildren = false;
         post("/move", payload).then(function (result) {
           if (result !== null && typeof result === "object" && result.ok === true) {
-            toast(moveDoneText(result, action.workspace.title));
+            toast(moveDoneText(result, labelOf(action.workspace)));
             refreshSidebar();
             return;
           }
@@ -4753,7 +4797,7 @@ window.__ModuleLoader__.load({
               item.className = 'dshsm-picker-item';
               var name = document.createElement('span');
               name.className = 'dshsm-picker-name';
-              name.textContent = workspace.title;
+              name.textContent = labelOf(workspace);
               item.appendChild(name);
               if (typeof workspace.path === 'string' && workspace.path.length > 0) {
                 var path = document.createElement('span');
@@ -4807,7 +4851,7 @@ window.__ModuleLoader__.load({
       if (wantChildren() === false) payload.includeChildren = false;
       post('/move', payload).then(function (result) {
         if (result !== null && typeof result === 'object' && result.ok === true) {
-          var title = typeof result.targetTitle === 'string' && result.targetTitle.length > 0 ? result.targetTitle : workspace.title;
+          var title = typeof result.targetTitle === 'string' && result.targetTitle.length > 0 ? result.targetTitle : labelOf(workspace);
           toast(result.applied === 'attached'
             ? strings.attached.replace('{ws}', title)
             : strings.chipMoved.replace('{ws}', title));
@@ -4863,7 +4907,7 @@ window.__ModuleLoader__.load({
       var rows = withPathSuffix(spaces.map(function (space) {
         return {
           id: space.id,
-          title: typeof space.title === 'string' && space.title.length > 0 ? space.title : String(space.id),
+          title: labelOf(space),
           path: space.path,
         };
       }));
@@ -5365,7 +5409,7 @@ window.__ModuleLoader__.load({
               item.className = 'dshsm-picker-item';
               var name = document.createElement('span');
               name.className = 'dshsm-picker-name';
-              name.textContent = workspace.title;
+              name.textContent = labelOf(workspace);
               item.appendChild(name);
               if (typeof workspace.path === 'string' && workspace.path.length > 0) {
                 var path = document.createElement('span');
@@ -10026,7 +10070,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.5.2-alpha.1'
+    const PLUGIN_VERSION = '0.5.2-alpha.2'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
