@@ -81,19 +81,19 @@
       "dsh-session-counts": {
         "repo": "https://github.com/DDDMUC/dsh-session-counts",
         "ref": "main",
-        "commit": "3e62d74b53e4654dca16481b80db8700d9808d94",
+        "commit": "51971fd0c7093fc4921fc2f70a602a9dd7e21f30",
         "version": "0.0.3"
       },
       "dsh-declutter": {
         "repo": "https://github.com/DDDMUC/dsh-declutter",
         "ref": "main",
-        "commit": "58838651e2fed8d1e73a45e4e2bcac0dd59359ac",
+        "commit": "a439701ca268582c21bd58fda69b1e7867091063",
         "version": "0.2.5"
       },
       "dsh-settings-launcher": {
         "repo": "https://github.com/DDDMUC/dsh-settings-launcher",
         "ref": "main",
-        "commit": "a5370c0243e9024e797774461f5b61e89c561965",
+        "commit": "4685ab923be4a6a388fcd061f0ac9d5430a50ffc",
         "version": "0.0.5"
       },
       "dsh-session-click-delay": {
