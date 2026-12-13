@@ -4379,7 +4379,7 @@ window.__ModuleLoader__.load({
       post('/move-out', { sessionId: sessionId }).then(function (result) {
         if (result !== null && result !== undefined && result.ok === true) {
           var from = result.detachedFrom !== null && result.detachedFrom !== undefined && typeof result.detachedFrom.title === 'string'
-            ? result.detachedFrom.title
+            ? labelOf(result.detachedFrom)
             : '';
           toast(from.length > 0 ? strings.dragDetached.replace('{ws}', from) : strings.dragDetachedNoWs);
           if (bulkState.selecting === true) exitBulk();
@@ -4580,7 +4580,7 @@ window.__ModuleLoader__.load({
         : null;
       var spaces = Array.isArray(result.workspaces) ? result.workspaces : [];
       for (var i = 0; i < spaces.length; i += 1) {
-        if (spaces[i] !== null && spaces[i] !== undefined && spaces[i].id === workspaceId) return spaces[i].title;
+        if (spaces[i] !== null && spaces[i] !== undefined && spaces[i].id === workspaceId) return labelOf(spaces[i]);
       }
       return workspaceId === null || workspaceId === undefined ? text().chipUnknown : null;
     }
@@ -4664,7 +4664,7 @@ window.__ModuleLoader__.load({
         post("/move-out", { sessionId: sessionId }).then(function (result) {
           if (result !== null && typeof result === "object" && result.ok === true) {
             var from = result.detachedFrom !== null && result.detachedFrom !== undefined && typeof result.detachedFrom.title === "string"
-              ? result.detachedFrom.title
+              ? labelOf(result.detachedFrom)
               : "";
             toast(from.length > 0 ? strings.ungroupDone.replace("{ws}", from) : strings.dragDetachedNoWs);
             refreshSidebar();
@@ -10070,7 +10070,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.5.2'
+    const PLUGIN_VERSION = '0.5.3'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
