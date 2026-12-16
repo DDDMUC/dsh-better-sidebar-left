@@ -6991,7 +6991,7 @@ window.__ModuleLoader__.load({
     const react = require('react')
 
     const NS = 'dsh-declutter'
-    const VERSION = '0.2.7'
+    const VERSION = '0.2.8'
     const ROUTE_PREFIX = '/dsh-declutter'
     // Same cadence the sibling plugins use for transcript polling.
     const REFRESH_INTERVAL_MS = 3000
@@ -7656,6 +7656,12 @@ window.__ModuleLoader__.load({
       { key: '分叉会话', accel: 'Alt+Meta+F', rule: /^(分叉会话|Fork)/, aria: ['Alt+Meta+F'] },
       { key: '复制 Session ID', accel: '', rule: /^(复制 Session ID|Copy Session ID)/, aria: [] },
       { key: '在应用中打开', accel: '', rule: /^(在应用中打开|Open in App)/, aria: [] },
+      // 0.3.0 added the read-state session command: menu.markRead / menu.markUnread,
+      // commandId session.toggleRead, default primary+shift+U -> aria Shift+Meta+U
+      // (macOS) / Control+Shift+U (web/windows). Without these two presets the
+      // item fell through to discovery and showed up under 社区.
+      { key: '标为未读', accel: '⇧⌘U', rule: /^(标为未读|Mark as unread)/, aria: ['Shift+Meta+U', 'Control+Shift+U'] },
+      { key: '标为已读', accel: '⇧⌘U', rule: /^(标为已读|Mark as read)/, aria: ['Shift+Meta+U', 'Control+Shift+U'] },
     ]
 
     /** Fold a stored/discovered label onto its official key when it matches. */
@@ -10077,7 +10083,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.5.4'
+    const PLUGIN_VERSION = '0.5.5'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
