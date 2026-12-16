@@ -72,3 +72,14 @@
       name: 'dsh-better-sidebar-left/launcher'
       config:
         plugin: 'dsh-settings-launcher'
+
+- insert:
+    - id: dsh-better-sidebar-left-strip
+      name: 'dsh-better-sidebar-left/strip'
+      config:
+        plugin: 'dsh-sidebar-strip'
+- insert:
+    - id: dsh-better-sidebar-left-rail
+      name: 'dsh-better-sidebar-left/rail'
+      config:
+        plugin: 'dsh-sidebar-rail'

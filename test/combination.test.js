@@ -26,10 +26,12 @@ function claimOf(component, entry) {
 /** Apply one vendored component and return every claim it made. */
 async function claimsOf(component) {
   const module = await import(pathToFileURL(join(root, 'src', 'vendor', component.id + '.js')).href)
+  // dsh-sidebar-strip's factory starts itself at creation time (it is pure DOM), so
+  // the browser environment has to exist before the factory is called.
+  const teardownDom = installDom()
   const plugin = module.default(require_)
   assert.equal(typeof plugin.apply, 'function', component.id + ' has no apply()')
   const harness = fakeClientContext()
-  const teardownDom = installDom()
   const previousFetch = globalThis.fetch
   globalThis.fetch = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ ok: true, rules: [] }) })
   try {
@@ -71,7 +73,13 @@ for (const component of COMPONENTS) {
 test('every component that claims a slot also declares the slot service it uses', async () => {
   for (const component of COMPONENTS) {
     const module = await import(pathToFileURL(join(root, 'src', 'vendor', component.id + '.js')).href)
-    const plugin = module.default(require_)
+    const teardownDom = installDom()
+    let plugin
+    try {
+      plugin = module.default(require_)
+    } finally {
+      teardownDom()
+    }
     if (component.slots.length === 0) {
       assert.equal(plugin.inject === undefined || !plugin.inject.includes('slots'), true, component.id + ' claims no seat')
       continue

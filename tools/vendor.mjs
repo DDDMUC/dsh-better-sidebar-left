@@ -61,6 +61,8 @@ const CLIENT_PATH = {
   'dsh-session-counts': 'client.js',
   'dsh-settings-launcher': 'src/client.js',
   'dsh-declutter': 'src/client.js',
+  'dsh-sidebar-strip': 'src/client.js',
+  'dsh-sidebar-rail': 'src/client.js',
 }
 const HOST_PATH = {
   'dsh-delete-session': 'src/index.js',
@@ -69,6 +71,8 @@ const HOST_PATH = {
   'dsh-session-counts': 'index.js',
   'dsh-declutter': 'src/index.js',
   'dsh-settings-launcher': 'src/index.js',
+  'dsh-sidebar-strip': 'src/index.js',
+  'dsh-sidebar-rail': 'src/index.js',
 }
 
 const CALL = 'window.__ModuleLoader__.load({'

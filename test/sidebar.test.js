@@ -49,7 +49,13 @@ test('the browser half injects every service its components need', async () => {
   const declared = new Set(plugin.SERVICES)
   for (const component of COMPONENTS) {
     const module = await import(pathToFileURL(join(root, 'src', 'vendor', component.id + '.js')).href)
-    const vendored = module.default(fakeRequire())
+    const teardownDom = installDom()
+    let vendored
+    try {
+      vendored = module.default(fakeRequire())
+    } finally {
+      teardownDom()
+    }
     const source = await readFile(join(root, 'src', 'vendor', component.id + '.js'), 'utf8')
     for (const service of vendored.inject ?? []) {
       // Services listed here are read through ctx.get() and degrade to nothing when

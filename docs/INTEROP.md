@@ -5,7 +5,7 @@
 
 ## 0. 参与方
 
-本包聚合六个独立插件。每一个都有各自的仓库、各自的 `cordis.patch.yml`，单独装也是完整可用的插件。
+本包聚合八个独立插件。每一个都有各自的仓库、各自的 `cordis.patch.yml`，单独装也是完整可用的插件。
 
 | 组件 | 类型 | 仓库 | 装载行后缀 |
 |---|---|---|---|
@@ -15,8 +15,10 @@
 | `dsh-session-counts` | decor | DDDMUC/dsh-session-counts | `counts` |
 | `dsh-declutter` | maintenance | DDDMUC/dsh-declutter | `declutter` |
 | `dsh-settings-launcher` | maintenance | DDDMUC/dsh-settings-launcher | `launcher` |
+| `dsh-sidebar-strip` | decor | DDDMUC/dsh-sidebar-strip | `strip` |
+| `dsh-sidebar-rail` | decor | DDDMUC/dsh-sidebar-rail | `rail` |
 
-插件列表里只有本包一行（`dsh-better-sidebar-left` 0.5.5）。六个组件的装载行是
+插件列表里只有本包一行（`dsh-better-sidebar-left` 0.6.0）。八个组件的装载行是
 `dsh-better-sidebar-left/<后缀>`，见 §11 的机制 A / B。
 
 ## 1. 铁律
@@ -78,6 +80,7 @@ loopback 校验留在宿主侧。
 | `dsh-declutter` | `sidebar.footer.action` | `id: sidebar-declutter-collapse` | 10 |
 | `dsh-declutter` | `plugins.row.config` | `key: dsh-declutter#dsh-declutter` | — |
 | `dsh-settings-launcher` | `plugins.row.config` | `key: dsh-settings-launcher#settings-launcher` | — |
+| `dsh-sidebar-rail` | `plugins.row.config` | `key: dsh-sidebar-rail#sidebar-rail` | — |
 
 本包自己的注册只有一条：`plugins.row.config` / `key: dsh-better-sidebar-left#dsh-better-sidebar-left`。
 
@@ -94,6 +97,8 @@ loopback 校验留在宿主侧。
 | `dsh-session-counts` | `dssc` | `data-dsh-count`、`data-dsh-total`、`data-dsh-session-counts` |
 | `dsh-settings-launcher` | `dsd` | `data-dsd-style`、`data-dsd-cards`、`dsd-` |
 | `dsh-declutter` | `dshdc`（**不改**） | `data-dshdc-*`、`data-dsh-sidebar-declutter` |
+| `dsh-sidebar-strip` | `dshst` | `data-dsh-strip-*` |
+| `dsh-sidebar-rail` | `dsrail` | `data-dsh-rail-*`、`dsr-*` |
 | 本包 | `dbsl` | `data-dsh-better-sidebar-left`、`.dbsl-*` |
 
 `dsh-declutter` 的三样东西是 load-bearing，一个字符都不能改：

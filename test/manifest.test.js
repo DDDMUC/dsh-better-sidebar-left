@@ -13,7 +13,7 @@ test('this plugin names itself and keeps one version', () => {
   assert.match(PLUGIN_VERSION, /^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$/)
 })
 
-test('this plugin composes exactly the six session components', () => {
+test('this plugin composes exactly the eight bundled components', () => {
   // Rename was RETIRED from this package on request: the header-title editor is
   // installed on its own now (dsh-session-inline-rename), so it must not come back
   // here by accident - it would give the profile a second copy of the same route.
@@ -24,6 +24,8 @@ test('this plugin composes exactly the six session components', () => {
     'dsh-session-counts',
     'dsh-declutter',
     'dsh-settings-launcher',
+    'dsh-sidebar-strip',
+    'dsh-sidebar-rail',
   ])
   assert.equal(COMPONENT_IDS.includes('dsh-session-inline-rename'), false, 'rename is not bundled any more')
 })

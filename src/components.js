@@ -24,7 +24,7 @@
 export const PLUGIN_ID = 'dsh-better-sidebar-left'
 
 /** Keep in sync with package.json and src/sidebar.js. */
-export const PLUGIN_VERSION = '0.5.5'
+export const PLUGIN_VERSION = '0.6.0'
 
 /**
  * The five components, in the order the user meets them in the sidebar.
@@ -205,6 +205,40 @@ export const COMPONENTS = [
     routes: [],
     hostInject: [],
     dom: { allocated: 'dsd', prefixes: ['data-dsd-style', 'data-dsd-cards', 'dsd-'] },
+  },
+  {
+    id: 'dsh-sidebar-strip',
+    package: 'dsh-sidebar-strip',
+    suffix: 'strip',
+    feature: 'strip',
+    kind: 'decor',
+    repo: 'https://github.com/DDDMUC/dsh-sidebar-strip',
+    title: { zh: '收起窄栏', en: 'Collapsed sidebar strip' },
+    pitch: {
+      zh: '桌面版把侧栏收起成 0 时，补回一条 56px 的图标列，macOS 与 Windows 都能用；网页版自带这一列，插件不介入。',
+      en: 'When the desktop build collapses the sidebar to 0, restore a 56px icon column on macOS and Windows; the web build already has that column and is left alone.',
+    },
+    slots: [],
+    routes: [],
+    hostInject: [],
+    dom: { allocated: 'dshst', prefixes: ['data-dsh-strip-'] },
+  },
+  {
+    id: 'dsh-sidebar-rail',
+    package: 'dsh-sidebar-rail',
+    suffix: 'rail',
+    feature: 'rail',
+    kind: 'decor',
+    repo: 'https://github.com/DDDMUC/dsh-sidebar-rail',
+    title: { zh: '悬浮展开侧栏', en: 'Hover to expand the sidebar' },
+    pitch: {
+      zh: '鼠标悬浮侧栏顶部的鲸鱼，侧栏展开成 280px 并浮在主内容之上，移开就收起；点一下鲸鱼就转成正常展开。',
+      en: 'Hovering the whale at the top of the sidebar expands it to 280px above the content; hovering away collapses it, clicking anchors it open.',
+    },
+    slots: [{ name: 'plugins.row.config', key: 'dsh-sidebar-rail#sidebar-rail' }],
+    routes: [],
+    hostInject: [],
+    dom: { allocated: 'dsrail', prefixes: ['data-dsh-rail-hovered', 'data-dsh-rail-closing', 'data-dsh-rail-track', 'dsr-'] },
   },
 ]
 

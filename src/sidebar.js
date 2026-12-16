@@ -42,7 +42,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.5.5'
+    const PLUGIN_VERSION = '0.6.0'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
@@ -50,7 +50,7 @@ window.__ModuleLoader__.load({
     /** The host route this half reads. Relative on purpose: web and desktop share it. */
     const STATUS_ROUTE = '/api/dsh-better-sidebar-left/status'
 
-    /** The five vendored factory names, in mount order (= the manifest order). */
+    /** The vendored factory names, in mount order (= the manifest order). */
     const VENDORED = [
       'dsh-delete-session',
       'dsh-session-relocate',
@@ -58,6 +58,8 @@ window.__ModuleLoader__.load({
       'dsh-session-counts',
       'dsh-declutter',
       'dsh-settings-launcher',
+      'dsh-sidebar-strip',
+      'dsh-sidebar-rail',
     ]
 
     /**
@@ -85,7 +87,7 @@ window.__ModuleLoader__.load({
      * whatever they need has to be declared here - test/sidebar.test.js proves this
      * list covers every component's own inject array.
      */
-    const SERVICES = ['slots', 'locale', 'contextMenus']
+    const SERVICES = ['slots', 'locale', 'contextMenus', 'layout']
 
     const h = react.createElement
 
