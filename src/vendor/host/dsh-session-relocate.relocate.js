@@ -1,6 +1,6 @@
 // dsh-session-relocate host half (dsh-session-relocate.relocate.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-session-relocate/a sibling module  (v0.3.8, sha256 713b94c76832f0de)
+// Source: https://github.com/DDDMUC/dsh-session-relocate/a sibling module  (v0.3.9, sha256 b18ebbae8aced4b1)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
@@ -649,6 +649,7 @@ async function finishAndReport(host, store, ctx) {
   if (registry.applied) {
     await store.removeJournal(ctx.opId).catch(() => {});
     await store.dropStaging(ctx.opId).catch(() => {});
+    if (typeof host.syncWorkingDirectory === 'function') await host.syncWorkingDirectory(ctx.sessionId, ctx.target.path);
     await host.invalidateProjection(ctx.sessionId);
     return {
       ok: true,
@@ -857,6 +858,9 @@ export async function commitMoves(host, store, sessionIds) {
     await store.dropStaging(journal.opId).catch(() => {});
   }
   for (const journal of settled) {
+    if (typeof host.syncWorkingDirectory === 'function') await host.syncWorkingDirectory(journal.sessionId, journal.toCwd);
+  }
+  for (const journal of settled) {
     await host.invalidateProjection(journal.sessionId);
   }
   return { ok: true, results };
@@ -904,6 +908,7 @@ async function recoverOne(host, store, journal) {
     if (!registry.applied) {
       return { opId, sessionId, status: 'pending-registry', message: registry.reason };
     }
+    if (typeof host.syncWorkingDirectory === 'function') await host.syncWorkingDirectory(sessionId, toCwd);
     await host.invalidateProjection(sessionId);
     await store.removeJournal(opId).catch(() => {});
     await store.dropStaging(opId).catch(() => {});
