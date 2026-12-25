@@ -1,6 +1,6 @@
 // dsh-session-relocate host half (dsh-session-relocate.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-session-relocate/src/plugin.js  (v0.3.9, sha256 12667de04f1b7ffd)
+// Source: https://github.com/DDDMUC/dsh-session-relocate/src/plugin.js  (v0.3.10, sha256 4b40414dba8812bc)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
@@ -45,7 +45,7 @@ const DEFAULT_PREFIX = '/api/dsh-session-relocate';
  */
 const PLUGIN_VERSION = (() => {
   try {
-    return "0.3.9";
+    return "0.3.10";
   } catch {
     return '0.0.0-unknown';
   }

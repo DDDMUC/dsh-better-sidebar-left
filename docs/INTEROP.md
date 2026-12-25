@@ -18,7 +18,7 @@
 | `dsh-sidebar-strip` | decor | DDDMUC/dsh-sidebar-strip | `strip` |
 | `dsh-sidebar-rail` | decor | DDDMUC/dsh-sidebar-rail | `rail` |
 
-插件列表里只有本包一行（`dsh-better-sidebar-left` 0.6.1）。八个组件的装载行是
+插件列表里只有本包一行（`dsh-better-sidebar-left` 0.6.2）。八个组件的装载行是
 `dsh-better-sidebar-left/<后缀>`，见 §11 的机制 A / B。
 
 ## 1. 铁律

@@ -101,8 +101,9 @@ for (const component of COMPONENTS) {
     fail('NOT A CHECKOUT ' + component.package + ' has no .git; re-fetch it from GitHub instead of copying files')
     continue
   }
-  const provenance = subjects.filter((subject) => subject.includes(source.commit))
-  if (provenance.length === 0) {
+  // Direct Git checkouts can pin HEAD itself; imported snapshots name the upstream SHA in a subject.
+  const head = execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+  if (head !== source.commit && !subjects.some(subject => subject.includes(source.commit))) {
     fail('NO PROVENANCE  ' + component.package + ': no commit names the upstream ' + source.commit + ' (HEAD: ' + (subjects[0] ?? 'none') + ')')
   }
   if (!isClean(dir)) fail('DIRTY CHECKOUT ' + component.package + ' has changes on top of its baseline; the vendoring source must be the GitHub content')
