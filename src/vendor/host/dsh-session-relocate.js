@@ -1,6 +1,6 @@
 // dsh-session-relocate host half (dsh-session-relocate.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-session-relocate/src/plugin.js  (v0.3.9, sha256 1a3acbf6c385f04c)
+// Source: https://github.com/DDDMUC/dsh-session-relocate/src/plugin.js  (v0.3.9, sha256 12667de04f1b7ffd)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
@@ -61,6 +61,48 @@ function resolveHome(settings) {
   const env = process.env.DSH_HOME;
   if (typeof env === 'string' && env.trim().length > 0) return env.trim();
   return join(homedir(), '.dsh');
+}
+
+/** 只折叠 nextStep 中以本次落点结束的变更链；已消费的消息和目录投影都不改。 */
+function mergeDirectoryNotices(inbox, cwd) {
+  const queue = inbox?.nextStep;
+  if (!Array.isArray(queue) || queue.length < 2) return;
+
+  // DSH 的 source 只有 kind。用已知终点反推起点，不按 " to " 切路径；
+  // 恢复提醒也叫 working-directory，遇到它、未知格式或断链就停。
+  const prefix = 'The working directory changed from ';
+  const chain = [];
+  let from = cwd;
+  for (let i = queue.length - 1; i >= 0; i--) {
+    const message = queue[i];
+    if (message?.source?.kind !== 'working-directory') continue;
+    if (message.role !== 'user' || typeof message.id !== 'string' || message.content?.length !== 1) break;
+    const block = message.content[0];
+    const suffix = ` to ${JSON.stringify(from)}.`;
+    if (block?.type !== 'text' || typeof block.text !== 'string' || !block.text.startsWith(prefix) || !block.text.endsWith(suffix)) break;
+    let previous;
+    try {
+      previous = JSON.parse(block.text.slice(prefix.length, -suffix.length));
+    } catch { break; }
+    if (typeof previous !== 'string') break;
+    from = previous;
+    chain.push(i);
+  }
+  if (chain.length < 2) return;
+
+  const last = queue[chain[0]];
+  const text = `${prefix}${JSON.stringify(from)} to ${JSON.stringify(cwd)}.`;
+  const merged = samePath(from, cwd) ? null : { ...last, content: [{ ...last.content[0], text }] };
+  const firstIndex = chain.at(-1);
+  if (typeof inbox.splice === 'function' && chain[0] - firstIndex + 1 === chain.length) {
+    // 相邻通知用一条持久化 splice 完成，不留下部分合并的中间状态。
+    inbox.splice('next-step', firstIndex, chain.length, merged ? [merged] : []);
+    return;
+  }
+  // 中间夹了其他输入时按 ID 操作，避免丢弃再插入那些消息并重复触发事件。
+  if (typeof inbox.remove !== 'function') return;
+  if (merged && (typeof inbox.replace !== 'function' || !inbox.replace(last.id, merged))) return;
+  for (const index of chain.slice(merged ? 1 : 0)) inbox.remove(queue[index].id);
 }
 
 /** 请求体解析失败。映射成 400 + code: 'bad-request'，而不是 500 internal。 */
@@ -304,6 +346,21 @@ export function apply(ctx, config) {
     });
   }
 
+  // DSH 0.4 将主目录移到了默认环境。给搬移事务提供统一的视图，不改注册表实体；
+  // mutate 等方法必须在原实体上执行，才能更新它持有的记录。
+  function workspaceWithPath(entity) {
+    if (entity == null || typeof entity.path === 'string') return entity;
+    const path = ctx.workspaceRegistry.environments?.mainDirectory?.(entity.defaultEnvironmentId);
+    if (typeof path !== 'string' || !path) throw new MoveError('workspace-path-unavailable', '无法确定工作区的主目录');
+    return {
+      id: entity.id, title: entity.title, path,
+      get sessionIds() { return entity.sessionIds; },
+      mutate: entity.mutate?.bind(entity),
+      attachSession: entity.attachSession?.bind(entity),
+      detachSession: entity.detachSession?.bind(entity),
+    };
+  }
+
   function buildHost() {
     const registry = ctx.workspaceRegistry;
     return {
@@ -326,16 +383,17 @@ export function apply(ctx, config) {
         }
       },
       getWorkspace(workspaceId) {
-        return registry.get(workspaceId);
+        return workspaceWithPath(registry.get(workspaceId));
       },
       async createWorkspace(path) {
         // 注册表内部会先 realpath 目标路径，所以「目录不存在会被创建」这条承诺
         // 必须由我们先把目录建出来，否则 realpath 会直接 ENOENT。
         await mkdir(path, { recursive: true });
-        return await registry.create(path);
+        return workspaceWithPath(await registry.create(path));
       },
       findWorkspaceByPath(canonicalPath) {
-        for (const entity of registry.list()) {
+        for (const item of registry.list()) {
+          const entity = workspaceWithPath(item);
           if (samePath(entity.path, canonicalPath)) return entity;
         }
         return undefined;
@@ -641,7 +699,7 @@ export function apply(ctx, config) {
        * 已经在内存里的投影还停在旧目录，后续回合的 runtime-context 与
        * agent-instructions 读的都是它。这里走 DSH 自己的路径补一笔：
        *   - live 会话：workingDirectory.set(agent, cwd) —— 追加事件 + 把「工作目录变了」
-       *     的 notice 排进下一回合；
+       *     的 notice 排进下一回合，同一步之前的连续搬移只通知净变化；
        *   - 冷会话：打开写句柄，按日志重放算出现有投影；只有和 cwd 不一致时才在日志
        *     末尾追加一条同形的 workspace-root/change。
        * 旧 DSH 没有这个服务，直接返回，保持旧行为。
@@ -655,7 +713,13 @@ export function apply(ctx, config) {
         if (liveAgent !== undefined && liveAgent !== null) {
           if (typeof workingDirectory.set === 'function') {
             try {
-              await workingDirectory.set(liveAgent, targetCwd);
+              const committed = await workingDirectory.set(liveAgent, targetCwd);
+              // set 已提交；收件箱出错也不能落到下面的 session.append 再写一次。
+              try {
+                mergeDirectoryNotices(liveAgent.inbox, committed ?? targetCwd);
+              } catch (error) {
+                log('warn', '工作目录已更新，待发通知合并失败：' + String(error?.message));
+              }
               return { synced: true, via: 'workingDirectory.set' };
             } catch (error) {
               log('warn', 'workingDirectory.set 失败，尝试直接追加 workspace-root/change：' + String(error && error.message));
@@ -745,7 +809,7 @@ export function apply(ctx, config) {
   /** 描述当前状态：可选带一个 sessionId，用来告诉界面「能不能搬、为什么不能」。 */
   async function describe(body) {
     const registry = ctx.workspaceRegistry;
-    const entities = registry.list();
+    const entities = registry.list().map(workspaceWithPath);
     const workspaces = entities.map((entity) => ({ id: entity.id, title: entity.title, path: entity.path }));
     const payload = {
       ok: true,
@@ -980,7 +1044,7 @@ export function apply(ctx, config) {
       ? body.workspacePath.trim()
       : join(home, 'session-move-selftest');
     await mkdir(workspacePath, { recursive: true });
-    const workspace = await ctx.workspaceRegistry.create(workspacePath);
+    const workspace = workspaceWithPath(await ctx.workspaceRegistry.create(workspacePath));
     const sessionId = typeof body.sessionId === 'string' && body.sessionId.trim().length > 0
       ? body.sessionId.trim()
       : 'session-' + randomBytes(4).toString('hex') + '-0000-4000-8000-' + randomBytes(6).toString('hex');
@@ -1121,7 +1185,8 @@ export function apply(ctx, config) {
     selftestLeases.delete(sessionId);
     const deletedWorkspaces = [];
     const paths = Array.isArray(body.deleteWorkspacePaths) ? body.deleteWorkspacePaths : [];
-    for (const entity of ctx.workspaceRegistry.list()) {
+    for (const item of ctx.workspaceRegistry.list()) {
+      const entity = workspaceWithPath(item);
       if (!paths.some((path) => samePath(entity.path, path))) continue;
       await ctx.workspaceRegistry.delete(entity.id).catch(() => {});
       deletedWorkspaces.push(entity.path);
