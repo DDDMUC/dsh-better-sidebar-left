@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.3
+
+- 重新从 `dsh-better-sidebar-left-src/components` 的已钉死 Git 提交生成浏览器与宿主两侧 vendor，保持聚合包的自包含发布产物可复现。
+- 同步发布元数据并重新校验 manifest、vendor、bundle 与完整测试套件。
+
 ## 0.6.2
 
 - 更新会话搬移组件至 0.3.10。下一步前连续搬移仅通知最终变化，回到原工作区不再重复提醒。
