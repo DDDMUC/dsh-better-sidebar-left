@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.4
+
+- 更新 `dsh-declutter` 至 0.2.9：修 4 MB zstd / 22 MB 会话静止时宿主 ~22–25 MB/s 的内存锯齿。
+  /state 改为按会话变更令牌缓存（live 的 seq / persistence 的 revision），不再每 3 秒全量 readSession；
+  客户端 tick 真正 await load 后再算 backoff；detach 用 clearTimeout。
+
 ## 0.6.3
 
 - 重新从 `dsh-better-sidebar-left-src/components` 的已钉死 Git 提交生成浏览器与宿主两侧 vendor，保持聚合包的自包含发布产物可复现。

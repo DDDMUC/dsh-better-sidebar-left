@@ -1,6 +1,6 @@
 // dsh-declutter browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-declutter/src/client.js  (v0.2.8, sha256 9f39e65718074432)
+// Source: https://github.com/DDDMUC/dsh-declutter/src/client.js  (v0.2.9, sha256 9573ee44abc0910d)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
@@ -14,7 +14,7 @@ export default (require) => {
     const react = require('react')
 
     const NS = 'dsh-declutter'
-    const VERSION = '0.2.8'
+    const VERSION = '0.2.9'
     const ROUTE_PREFIX = '/dsh-declutter'
     // Same cadence the sibling plugins use for transcript polling.
     const REFRESH_INTERVAL_MS = 3000
@@ -390,15 +390,16 @@ export default (require) => {
 
       attach() {
         this.detached = false
-        const kick = () => {
-          this.load()
-            .then(() => this.schedule())
-            .catch((error) => {
-              this.loadError = String((error && error.message) || error)
-            })
+        const runOnce = async () => {
+          try {
+            await this.load()
+            if (!this.detached) this.schedule()
+          } catch (error) {
+            this.loadError = String((error && error.message) || error)
+          }
         }
-        kick()
-        const tick = () => {
+        runOnce()
+        const tick = async () => {
           if (this.detached) return
           // Polling an off-screen tab is pure cost; resume on the next visible tick.
           if (typeof document !== 'undefined' && document.hidden === true) {
@@ -406,9 +407,12 @@ export default (require) => {
             return
           }
           const startedAt = Date.now()
-          kick()
+          await runOnce()
+          if (this.detached) return
           // Back off when a rebuild is slow, never past the ceiling, and drop back
-          // to the base interval as soon as it is fast again.
+          // to the base interval as soon as it is fast again. The elapsed time must
+          // be measured after the load settles: kick() used to be fired without an
+          // await, so elapsed was always 0 and the backoff never engaged.
           const elapsed = Date.now() - startedAt
           this.nextDelay = Math.min(Math.max(REFRESH_INTERVAL_MS, elapsed * 4), REFRESH_MAX_MS)
           this.timer = window.setTimeout(tick, this.nextDelay)
@@ -440,7 +444,7 @@ export default (require) => {
           this.observer = null
         }
         if (this.timer !== null) {
-          window.clearInterval(this.timer)
+          window.clearTimeout(this.timer)
           this.timer = null
         }
       }
