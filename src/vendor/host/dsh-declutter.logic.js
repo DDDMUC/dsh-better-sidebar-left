@@ -1,6 +1,6 @@
 // dsh-declutter host half (dsh-declutter.logic.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-declutter/a sibling module  (v0.2.9, sha256 6729f5d504523f1a)
+// Source: https://github.com/DDDMUC/dsh-declutter/a sibling module  (v0.2.10, sha256 0d3e0adf20c0f068)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
@@ -51,7 +51,7 @@
 export const PLUGIN_ID = 'dsh-declutter'
 
 /** Version, kept identical to package.json and src/client.js. */
-export const VERSION = '0.2.9'
+export const VERSION = '0.2.10'
 
 /** View namespace. Every injected attribute/element this plugin owns is prefixed with it. */
 export const NS = 'dshdc'

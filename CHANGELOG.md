@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5
+
+- 更新 `dsh-declutter` 至 0.2.10：菜单隐藏只作用于**官方 Session 右键菜单**。第三方插件 menu 里同名的「重命名」不再被套上 `data-dsd-menu-hidden` / `display:none`；`menuCssRules()` 的 aria-keyshortcuts 规则也收进 `[data-context-menu]` 作用域。
+
 ## 0.6.4
 
 - 更新 `dsh-declutter` 至 0.2.9：修 4 MB zstd / 22 MB 会话静止时宿主 ~22–25 MB/s 的内存锯齿。
