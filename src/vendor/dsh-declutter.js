@@ -1,6 +1,6 @@
 // dsh-declutter browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-declutter/src/client.js  (v0.2.10, sha256 107819a54deaf987)
+// Source: https://github.com/DDDMUC/dsh-declutter/src/client.js  (v0.2.10, sha256 b4cff3ddf3d25c42)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this

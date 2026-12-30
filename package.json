@@ -1,6 +1,6 @@
 {
   "name": "dsh-better-sidebar-left",
-  "version": "0.6.5",
+  "version": "0.6.6",
   "description": "Session management for DeepSeek Harness in one install: delete a session with a risk-checked confirmation, move one across workspaces (menu and drag), rename one by double-clicking its title, show per-workspace session counts, and declutter both the sidebar and the conversation's collapsed turns. Self-contained: the plugin list shows this one row, and the five components are vendored inside it - installing this plugin installs nothing else.",
   "type": "module",
   "main": "src/index.js",
@@ -89,7 +89,7 @@
       "dsh-declutter": {
         "repo": "https://github.com/DDDMUC/dsh-declutter",
         "ref": "main",
-        "commit": "1a995c67ea60b1a042ac07baf0376e410ddb603a",
+        "commit": "3b83470d6411a8754bfe44a369ac672beb08a615",
         "version": "0.2.10"
       },
       "dsh-settings-launcher": {
@@ -113,8 +113,8 @@
       "dsh-sidebar-rail": {
         "repo": "https://github.com/DDDMUC/dsh-sidebar-rail",
         "ref": "main",
-        "commit": "aed1200d93491a37f0645358754dadccfd83f059",
-        "version": "0.0.4"
+        "commit": "f87da4e6813ce33bec09f41f0bec3d4bb3a352ba",
+        "version": "0.0.5"
       }
     },
     "client": {

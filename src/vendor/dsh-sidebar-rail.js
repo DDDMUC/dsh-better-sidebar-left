@@ -1,6 +1,6 @@
 // dsh-sidebar-rail browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-sidebar-rail/src/client.js  (v0.0.4, sha256 75b63949b72f354f)
+// Source: https://github.com/DDDMUC/dsh-sidebar-rail/src/client.js  (v0.0.5, sha256 451edb30942a13ea)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
@@ -278,6 +278,20 @@ export default function (require) {
     }
 
     /**
+     * Whether the pointer is still inside the sidebar's region.
+     *
+     * One rectangle: the column's x-range, from the top of the window down to the
+     * column's bottom edge. The column alone was the test, and on Windows the title-row
+     * band sits above the column's top edge, so moving the pointer up to that band left
+     * the rect and the hover-opened sidebar collapsed under the pointer. The band stays
+     * inside this one rectangle; anything right of it still collapses.
+     */
+    function pointerInRegion(event, rect) {
+      if (event.clientX < rect.left || event.clientX > rect.right) return false
+      return event.clientY >= Math.min(rect.top, 0) && event.clientY <= rect.bottom
+    }
+
+    /**
      * Keep the hover-opened sidebar up while the pointer stays inside it.
      *
      * The strip and the floated column are two boxes with a few pixels between them,
@@ -290,12 +304,9 @@ export default function (require) {
       const column = sidebarColumn()
       if (column !== null) {
         const rect = column.getBoundingClientRect()
-        if (rect.width !== 0 || rect.height !== 0) {
-          if (event.clientX >= rect.left && event.clientX <= rect.right &&
-              event.clientY >= rect.top && event.clientY <= rect.bottom) {
-            if (hoverTimer !== 0) { clearTimeout(hoverTimer); hoverTimer = 0 }
-            return
-          }
+        if ((rect.width !== 0 || rect.height !== 0) && pointerInRegion(event, rect)) {
+          if (hoverTimer !== 0) { clearTimeout(hoverTimer); hoverTimer = 0 }
+          return
         }
       }
       scheduleHoverCollapse()

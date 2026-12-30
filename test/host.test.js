@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { test } from 'node:test'
+import { pathToFileURL } from 'node:url'
 import {
   apply,
   dshVersion,
@@ -91,8 +92,12 @@ test('inspectPackage reports an absence instead of throwing', () => {
 })
 
 test('resolveAnchors turns a file:// baseUrl into a directory and de-duplicates', () => {
-  const anchors = resolveAnchors({ baseUrl: 'file:///tmp/dsh-anchor-test' })
-  assert.ok(anchors.includes('/tmp/dsh-anchor-test'), 'the baseUrl was not used as an anchor')
+  // The base has to be a file URL this platform accepts: on Windows a drive-less
+  // `file:///tmp/...` is rejected by fileURLToPath, so the old POSIX literal only
+  // ever produced an anchor on Linux.
+  const dir = join(tmpdir(), 'dsh-anchor-test')
+  const anchors = resolveAnchors({ baseUrl: pathToFileURL(dir).href })
+  assert.ok(anchors.includes(resolve(dir)), 'the baseUrl was not used as an anchor')
   assert.equal(new Set(anchors).size, anchors.length)
 })
 

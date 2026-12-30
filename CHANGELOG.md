@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.6
+
+- 更新 `dsh-sidebar-rail` 到 0.0.5：悬浮展开后，指针移到侧栏顶部那条带（Windows 的标题行）不再把侧栏收起。保持区现在**是一个矩形**——x 取该列的左右边界，y 从窗口顶部算到列底部；移到矩形右侧仍照旧收起。
+- 修正 `dsh-declutter` 的 `vendorSources` 提交指向：改为 v0.2.10 对应的提交（原指向 `1a995c6`，那个提交的 package.json 还是 0.2.6）。浏览器半内容未变，只同步了 vendored 头部那一行 sha256。
+- 修 `test/host.test.js` 的 `file://` 锚点断言：Windows 不接受 `file:///tmp/...`（`fileURLToPath` 抛 `ERR_INVALID_FILE_URL_PATH`），改用 `pathToFileURL(join(tmpdir(), …))`，断言仍是「该目录被当作锚点且去重」。
+- 重新校验 manifest、vendor、bundle 与完整测试套件。
+
 ## 0.6.5
 
 - 更新 `dsh-declutter` 至 0.2.10：菜单隐藏只作用于**官方 Session 右键菜单**。第三方插件 menu 里同名的「重命名」不再被套上 `data-dsd-menu-hidden` / `display:none`；`menuCssRules()` 的 aria-keyshortcuts 规则也收进 `[data-context-menu]` 作用域。
