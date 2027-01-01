@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.6.8
+
+- 更新 `dsh-delete-session` 至 0.5.8：
+  - 删除集合包含侧边对话（`origin: 'side'`）后代，与子代理一样随父会话删除；普通 fork / rewind 仍保留。
+  - 删除前广播 `workspace/session-stop`、删除后广播 `workspace/session-deleted`，绑定定时任务随会话停止并删除；清理 workspace 的 archive/pin 集合。
+  - 确认框文案更新：子会话包含子代理与侧边对话；绑定到被删会话的定时任务会一并删除。
+  - README 修正「同时删除子会话」默认值（代码默认开）。
+
 ## 0.6.7
 
 - 适配 DSH 0.4.1-alpha.2：
