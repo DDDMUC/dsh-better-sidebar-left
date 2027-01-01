@@ -42,10 +42,13 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.6.8'
+    const PLUGIN_VERSION = '0.6.9'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
+
+    /** Read by vendored components (dsh-declutter) to know they run in this aggregate. */
+    const VENDORED_FLAG = '__DSH_BETTER_SIDEBAR_LEFT_VENDORED__'
 
     /** The host route this half reads. Relative on purpose: web and desktop share it. */
     const STATUS_ROUTE = '/api/dsh-better-sidebar-left/status'
@@ -743,10 +746,16 @@ window.__ModuleLoader__.load({
       ctx.effect(
         () => () => {
           delete globalThis[DEBUG_KEY]
+          delete globalThis[VENDORED_FLAG]
           removeStyles()
         },
         NS + ': lifecycle',
       )
+
+      // Vendored components read this while they mount: the aggregate ships its
+      // own delete component, so dsh-declutter hides the official delete row by
+      // default here, while the standalone dsh-declutter leaves it visible.
+      globalThis[VENDORED_FLAG] = true
 
       // The components mount last, and the gate is a network read: this package's
       // own page is registered above so a host that never answers delays the

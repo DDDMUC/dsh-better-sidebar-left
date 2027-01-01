@@ -1,6 +1,6 @@
 // dsh-declutter host half (dsh-declutter.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-declutter/src/index.js  (v0.2.10, sha256 80704ef45bebe7a9)
+// Source: https://github.com/DDDMUC/dsh-declutter/src/index.js  (v0.2.11, sha256 80704ef45bebe7a9)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
