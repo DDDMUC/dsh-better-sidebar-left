@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.7
+
+- 适配 DSH 0.4.1-alpha.2：
+  - 客户端 `apply()` 等挂载完成后 resolve `undefined`，不再把挂载结果对象交给 Cordis 当作 effect 清理函数（新版 Cordis 会因此抛 `TypeError: Invalid effect`，整个左栏插件无法激活）。
+  - `dsh-better-sidebar-left/relocate` 行声明 `inject: [workspaceRegistry, sessionPersistence]`，让新版 Cordis 在服务就绪后才挂载该行，避免等待子插件时以 PENDING 失败。
+  - 同步 `dsh-sidebar-rail` 0.0.5（悬浮展开保持区覆盖顶部标题带）与三个组件的 `vendorSources` 提交指向。
+
 ## 0.6.6
 
 - 更新 `dsh-sidebar-rail` 到 0.0.5：悬浮展开后，指针移到侧栏顶部那条带（Windows 的标题行）不再把侧栏收起。保持区现在**是一个矩形**——x 取该列的左右边界，y 从窗口顶部算到列底部；移到矩形右侧仍照旧收起。

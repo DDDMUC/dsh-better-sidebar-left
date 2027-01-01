@@ -42,7 +42,7 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-better-sidebar-left'
 
     /** Keep in sync with package.json and src/components.js. */
-    const PLUGIN_VERSION = '0.6.6'
+    const PLUGIN_VERSION = '0.6.7'
 
     /** Presence marker the live verifier reads. */
     const DEBUG_KEY = '__DSH_BETTER_SIDEBAR_LEFT__'
@@ -752,7 +752,10 @@ window.__ModuleLoader__.load({
       // own page is registered above so a host that never answers delays the
       // components, never the page that reports on them. Awaiting it is what makes
       // the marker (and this plugin's fiber) mean "the gate has settled".
-      return mountLiveComponents(ctx)
+      // Cordis 0.4.1 treats a plugin's async apply() result as an effect cleanup:
+      // resolving to a non-function (the mounted map) fails the fiber with
+      // "Invalid effect". Await the same work, but resolve to nothing.
+      return mountLiveComponents(ctx).then(() => {})
     }
 
     exports.apply = apply

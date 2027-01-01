@@ -50,6 +50,7 @@
 - insert:
     - id: dsh-better-sidebar-left-relocate
       name: 'dsh-better-sidebar-left/relocate'
+      inject: [workspaceRegistry, sessionPersistence]
       config:
         plugin: 'dsh-session-relocate'
 - insert:

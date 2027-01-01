@@ -95,6 +95,21 @@ test('every component row names its package and resolves to the shell', () => {
   }
 })
 
+test('every component row injects the services its vendored host half needs', () => {
+  // Cordis 0.4.1 rejects awaiting a pending child fiber. A component whose host
+  // half requires a service must declare it on the row too, so the shell only
+  // runs once that service is ready and the child settles ACTIVE.
+  const rows = patchBody.split(/\n(?=- insert:)/)
+  for (const component of COMPONENTS) {
+    const id = PLUGIN_ID + '-' + component.suffix
+    const row = rows.find((block) => block.includes('- id: ' + id))
+    assert.ok(row, 'row missing for ' + id)
+    const match = row.match(/^\s*inject:\s*\[([^\]]*)\]\s*$/m)
+    const names = match ? match[1].split(',').map((name) => name.trim()).filter(Boolean) : []
+    assert.deepEqual(names, component.hostInject, id + ' row inject must match the host half requirements')
+  }
+})
+
 test('the patch is pure data with no anchors or tabs', () => {
   assert.equal(patch.includes('\t'), false, 'a tab in YAML is a parse error waiting to happen')
   assert.equal(/^\s*[&*][A-Za-z]/.test(patch), false, 'YAML anchors or aliases would hide a row from a reader')

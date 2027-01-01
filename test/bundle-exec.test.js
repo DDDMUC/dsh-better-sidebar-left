@@ -47,8 +47,9 @@ async function withBundle(statusBody, body) {
   }
   const harness = fakeClientContext()
   try {
-    const mounted = await plugin.apply(harness.context)
-    return await body({ mounted, harness, requests })
+    const resolved = await plugin.apply(harness.context)
+    const mounted = globalThis[MARKER]?.mounted
+    return await body({ mounted, resolved, harness, requests })
   } finally {
     delete globalThis[MARKER]
     globalThis.fetch = previousFetch
@@ -63,6 +64,12 @@ test('applying the bundle mounts all six components', async () => {
     assert.equal(requests.length, 1, 'the gate reads the status route once')
     assert.equal(requests[0], '/api/dsh-better-sidebar-left/status')
     assert.ok(harness.registered.length > 0, 'the mounted components registered slots')
+  })
+})
+
+test('the bundle apply resolves without a value, as Cordis 0.4.1 effects require', async () => {
+  await withBundle(payload(), async ({ resolved }) => {
+    assert.equal(resolved, undefined)
   })
 })
 
