@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.10
+
+- 更新 `dsh-delete-session` 至 0.5.9：修 DSH 0.4.1-alpha.2 下多选时 `dsh-declutter` 的「收起面板列表」按钮又和底栏重叠的问题（新版宿主把插槽条目包进 `data-slot-item` 包装层，原直接子选择器失效；新增对包装层内非 `role="toolbar"` 子节点的隐藏规则）。
+
 ## 0.6.9
 
 - 更新 `dsh-declutter` 至 0.2.11：

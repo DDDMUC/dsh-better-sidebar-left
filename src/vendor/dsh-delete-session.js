@@ -1,6 +1,6 @@
 // dsh-delete-session browser half, VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-delete-session/src/client.js  (v0.5.8, sha256 13af3ada7952f35d)
+// Source: https://github.com/DDDMUC/dsh-delete-session/src/client.js  (v0.5.9, sha256 6523ed9b6bde9784)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // The component registers its factory with the host module loader; inside this
@@ -1090,6 +1090,13 @@ export default (require) => {
       // The `:not([role="toolbar"])` guard is not decoration: this plugin's own
       // bar announces itself with role="toolbar", so an unguarded `> button`
       // would hide the bar itself if its root ever became a <button>.
+      // DSH 0.4.1-alpha.2 wraps every slot entry in a `<div data-slot-item style="display:contents">`
+      // wrapper. The entry is now a grandchild of the slot, so the direct-child
+      // rules above never see it and dsh-declutter's 收起面板列表 overlapped the bar
+      // again. Hide every child of an entry wrapper except a toolbar root: it
+      // covers button-, row- and div-shaped entries alike, and keeps our own bar
+      // (and relocate's, both root role="toolbar") visible.
+      'body.dsdel-selecting [data-slot="sidebar.footer.action"] [data-slot-item] > :not([role="toolbar"]){display:none!important}',
       'body.dsdel-selecting [data-slot="sidebar.footer.action"] > button:not([role="toolbar"]){display:none}',
       '.dsdel-drop{border:1px dashed var(--dsw-alias-border-l2,rgba(128,128,128,.4));border-radius:8px;color:var(--dsw-alias-label-secondary,inherit)}',
       '.dsdel-drop-over{border-color:var(--dsw-alias-state-error-primary,#e5484d);border-style:solid;background:rgba(229,72,77,.10);color:var(--dsw-alias-state-error-primary,#e5484d)}',

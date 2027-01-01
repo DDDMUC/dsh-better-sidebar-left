@@ -1,6 +1,6 @@
 // dsh-delete-session host half (dsh-delete-session.js), VENDORED by tools/vendor.mjs - DO NOT EDIT.
 //
-// Source: https://github.com/DDDMUC/dsh-delete-session/src/index.js  (v0.5.8, sha256 ae59e6d48fd036c3)
+// Source: https://github.com/DDDMUC/dsh-delete-session/src/index.js  (v0.5.9, sha256 ae59e6d48fd036c3)
 // Regenerate with npm run vendor; test/sync.test.js fails when this is stale.
 //
 // src/shell.js mounts the copy named after the component, which is why this
